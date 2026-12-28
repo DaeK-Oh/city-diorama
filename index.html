@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>날씨 디오라마 · 서울</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="날씨 디오라마">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<section id="now">
+  <div id="place"><button id="btnCity" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="cities"><span id="city">서울</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg><small id="cityEn"></small></button><span id="clock"></span></div>
+  <div id="reading"><span id="temp">–</span><span id="emoji" aria-hidden="true"></span></div>
+  <div id="cond">날씨를 불러오는 중</div>
+  <dl id="detail">
+    <div><dt data-t="최고 / 최저">최고 / 최저</dt><dd id="hilo">–</dd></div>
+    <div><dt data-t="체감">체감</dt><dd id="feels">–</dd></div>
+    <div><dt data-t="바람">바람</dt><dd id="wind">–</dd></div>
+    <div><dt data-t="습도">습도</dt><dd id="humid">–</dd></div>
+    <div><dt data-t="미세먼지">미세먼지</dt><dd id="pm10">–</dd></div>
+    <div><dt data-t="초미세먼지">초미세먼지</dt><dd id="pm25">–</dd></div>
+  </dl>
+</section>
+
+<div id="cities" class="sheet" role="listbox" aria-label="도시 선택" data-ta="도시 선택" hidden></div>
+
+<ol id="hours"></ol>
+<ol id="week" aria-label="주간 예보" data-ta="주간 예보"></ol>
+
+<button id="btnSpin" type="button" role="switch" aria-checked="false"><span data-t="자동 회전">자동 회전</span><i></i></button>
+
+<footer>
+  <span id="status"></span>
+  <button id="btnPreview" type="button" data-t="미리보기">미리보기</button>
+  <button id="btnRefresh" type="button" data-t="새로고침">새로고침</button>
+</footer>
+
+<button id="btnSettings" type="button" aria-label="설정" data-ta="설정" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z"/><circle cx="12" cy="12" r="2.9"/></svg></button>
+
+<div id="settings" class="sheet" hidden>
+  <div class="set"><span data-t="언어">언어</span><span id="langs"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">English</button></span></div>
+  <div class="set"><label for="home" data-t="기본 도시">기본 도시</label><select id="home"></select></div>
+  <div class="set"><span id="pvLabel" data-t="미리보기 기능">미리보기 기능</span><button id="swPreview" class="switch" type="button" role="switch" aria-labelledby="pvLabel"><i></i></button></div>
+</div>
+
+<div id="panel" class="sheet" hidden>
+  <div class="row" data-key="weather"><b data-t="날씨">날씨</b>
+    <button data-v="clear" data-t="맑음">맑음</button><button data-v="partly" data-t="구름">구름</button><button data-v="overcast" data-t="흐림">흐림</button><button data-v="rain" data-t="비">비</button><button data-v="thunder" data-t="뇌우">뇌우</button><button data-v="snow" data-t="눈">눈</button><button data-v="fog" data-t="안개">안개</button><button data-v="windy" data-t="강풍">강풍</button>
+  </div>
+  <div class="row" data-key="month"><b data-t="계절">계절</b>
+    <button data-v="4" data-t="봄">봄</button><button data-v="7" data-t="여름">여름</button><button data-v="11" data-t="가을">가을</button><button data-v="1" data-t="겨울">겨울</button>
+  </div>
+  <div class="row" data-key="hour"><b data-t="시간">시간</b>
+    <button data-v="sunrise" data-t="일출">일출</button><button data-v="13" data-t="낮">낮</button><button data-v="sunset" data-t="일몰">일몰</button><button data-v="22" data-t="밤">밤</button>
+  </div>
+  <div class="row"><b></b><button id="btnLive" data-t="실제 날씨로 돌아가기">실제 날씨로 돌아가기</button></div>
+</div>
+
+<div id="error" hidden></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/scene.js"></script>
+<!-- 도시 목록은 이 순서대로 표시된다 -->
+<script src="js/cities/seoul.js"></script>
+<script src="js/cities/busan.js"></script>
+<script src="js/cities/daejeon.js"></script>
+<script src="js/cities/bucheon.js"></script>
+<script src="js/cities/gwangju.js"></script>
+<script src="js/cities/jeju.js"></script>
+<script src="js/cities/ulleung.js"></script>
+<script src="js/cities/dokdo.js"></script>
+<script src="js/cities/osaka.js"></script>
+<script src="js/cities/tokyo.js"></script>
+<script src="js/cities/losangeles.js"></script>
+<script src="js/cities/sanfrancisco.js"></script>
+<script src="js/cities/newyork.js"></script>
+<script src="js/cities/london.js"></script>
+<script src="js/cities/paris.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

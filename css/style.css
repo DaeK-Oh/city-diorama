@@ -1,0 +1,124 @@
+/* iOS 12 Safari: flex gap, clamp(), inset, aspect-ratio 사용 금지 */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; background: #dfe8ec;
+  font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", sans-serif; -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+body { color: #22303a; transition: color 1.5s; }
+body.dark { color: #eef2f8; }
+[hidden] { display: none !important; }
+#stage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* 아래 글자의 크기와 여백은 rem. main.js가 창 크기에 맞춰 html의 font-size를 바꾼다 (기준 16px) */
+#now { position: absolute; left: 2rem; top: 1.5rem; pointer-events: none; white-space: nowrap; }
+#place { font-size: 1.3125rem; font-weight: 600; }
+#btnCity { pointer-events: auto; height: 2.75rem; min-height: 40px; padding: 0 .25rem 0 0; text-align: left; line-height: 1.2; font-weight: 600; vertical-align: middle; }
+#btnCity small { display: block; font-size: .8125rem; font-weight: 400; opacity: .72; }
+#btnCity svg { width: .875rem; height: .875rem; margin-left: .5rem; }
+#cities { left: 2rem; top: 4.75rem; padding: 8px 12px; }
+#cities div { display: flex; padding: 6px 0; }
+#cities div + div { border-top: 1px solid #e3e8eb; }
+#cities b { width: 48px; line-height: 50px; font-weight: 500; opacity: .72; }
+#cities p { width: 400px; }
+#cities small { display: block; font-size: 12px; font-weight: 400; opacity: .72; }
+#cities button { width: 100px; height: 50px; font-size: 15px; line-height: 1.25; border-radius: 8px; }
+#cities button.on { background: #22303a; color: #fff; font-weight: 600; }
+#clock { margin-left: .75rem; vertical-align: middle; font-size: 1.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+#reading { margin: .375rem 0; }
+#emoji { font-size: 3.25rem; line-height: 1; margin-left: .75rem; vertical-align: middle; }
+#temp { display: inline-block; vertical-align: middle; font-size: 5rem; line-height: 1.08; font-weight: 200; margin-left: -.3rem; letter-spacing: -.19rem; font-variant-numeric: tabular-nums; }
+#cond { font-size: 1.4375rem; font-weight: 500; }
+#detail { margin-top: 1.25rem; font-size: .9375rem; }
+#detail div { margin-bottom: .45rem; }
+#detail dt { display: inline-block; width: 5.25rem; opacity: .72; }
+#detail dd { display: inline; font-weight: 600; font-variant-numeric: tabular-nums; }
+#detail i { display: inline-block; width: .5625rem; height: .5625rem; border-radius: 50%; margin-right: .375rem; }
+
+#hours { position: absolute; left: 25%; right: 25%; bottom: 1rem; display: flex; justify-content: space-between; list-style: none; pointer-events: none; }
+#hours li { font-size: .9375rem; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }
+#hours span, #hours b { display: block; }
+#hours span { opacity: .72; }
+#hours svg { display: block; width: 1.5rem; height: 1.5rem; margin: 0 auto; }
+#hours b { font-weight: 600; }
+
+#week { position: absolute; right: 2rem; top: 5.25rem; list-style: none; pointer-events: none; white-space: nowrap; }
+#week li { font-size: .9375rem; height: 2.75rem; line-height: 2.75rem; text-align: right; font-variant-numeric: tabular-nums; }
+#week span, #week em, #week b, #week u { display: inline-block; font-style: normal; text-decoration: none; }
+#week span { width: 2rem; text-align: left; }
+#week svg { width: 1.5rem; height: 1.5rem; vertical-align: middle; margin-top: -.1875rem; }
+#week em { width: 2.625rem; font-size: .8125rem; opacity: .72; }
+#week b { width: 2.25rem; font-weight: 600; }
+#week small { display: inline-block; width: .875rem; text-align: center; font-size: inherit; opacity: .72; }
+#week u { width: 2rem; text-align: left; opacity: .72; }
+
+#btnSpin { position: absolute; -webkit-transform: translateX(-50%); transform: translateX(-50%); height: 40px; padding: 0 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+#btnSpin i, .switch i { display: inline-block; position: relative; width: 36px; height: 20px; margin-left: 9px; border-radius: 10px; vertical-align: middle; margin-top: -2px; background: rgba(110,125,138,.55); transition: background .2s; }
+#btnSpin i:after, .switch i:after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+[aria-checked=true] i { background: #2f8fe0; }
+[aria-checked=true] i:after { transform: translateX(16px); }
+svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+footer { position: absolute; right: 68px; top: 14px; font-size: 13px; }
+#btnSettings { position: absolute; right: 22px; top: 15px; width: 44px; height: 44px; }
+#btnSettings svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
+#settings { right: 24px; top: 62px; width: 300px; padding: 8px 16px; }
+.set { display: flex; justify-content: space-between; align-items: center; min-height: 54px; }
+.set + .set { border-top: 1px solid #e3e8eb; }
+#langs button { height: 40px; padding: 0 12px; border-radius: 8px; }
+#langs button.on { background: #22303a; color: #fff; }
+#home { font: inherit; font-size: 16px; color: inherit; height: 40px; max-width: 170px; padding: 0 8px; border: 1px solid #b9c3ca; border-radius: 8px; background: #fff; }
+.switch { height: 40px; padding: 0 2px; }
+#status { opacity: .72; margin-right: 6px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-appearance: none; }
+footer button { padding: 13px 10px; font-weight: 600; }
+
+#panel { right: 24px; top: 62px; }
+
+.sheet { position: absolute; z-index: 2; padding: 14px 16px; border-radius: 12px;
+  background: #fff; color: #22303a; font-size: 14px; }
+.row b { display: inline-block; width: 42px; font-weight: 500; opacity: .72; }
+:lang(en) .row b { width: 62px; }
+:lang(en) #cities b { width: 56px; }
+:lang(en) #week span { width: 2.75rem; }
+.row button { padding: 10px; min-height: 40px; border-radius: 8px; }
+.row button.on { background: #22303a; color: #fff; }
+#error { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-size: 17px; padding: 0 40px; }
+
+@media (max-aspect-ratio: 999/1000) {
+  footer { top: auto; bottom: 8px; right: 22px; }
+  #panel { top: auto; bottom: 60px; }
+  #now { left: 2.25rem; top: 1.5rem; }
+  #cities { left: 2.25rem; }
+  #detail { position: absolute; left: 14.5rem; top: 0; margin-top: 3.25rem; }
+  #week { right: 2.25rem; top: 3.75rem; }
+  #week li { height: 1.6875rem; line-height: 1.6875rem; }
+  #hours { bottom: 3.25rem; }
+}
+@media (max-aspect-ratio: 999/1000) and (max-width: 600px) { /* 폭이 좁으면 주간 예보를 아래에 가로로 */
+  #now { left: 1rem; top: .75rem; }
+  #cities { left: 8px; top: 4rem; }
+  #cities b { width: 42px; }
+  #cities p { width: 288px; }
+  #cities button { width: 96px; }
+  #clock { font-size: 1.5rem; }
+  #temp { font-size: 3.5rem; }
+  #emoji { font-size: 2.5rem; margin-left: .5rem; }
+  #cond { font-size: 1.125rem; }
+  #detail { left: 12rem; font-size: .8125rem; }
+  #detail dt { width: 4.5rem; }
+  #hours { left: .75rem; right: .75rem; bottom: 9.75rem; }
+  #hours li { font-size: .8125rem; }
+  #week { left: .75rem; right: .75rem; top: auto; bottom: 3.25rem; display: flex; justify-content: space-between; }
+  #week li { height: auto; line-height: 1.35; text-align: center; font-size: .875rem; }
+  #week span, #week em { display: block; width: auto; text-align: center; }
+  #week b, #week u, #week small { display: inline; font-size: .75rem; }
+  #week svg { margin: 0; }
+  #panel { right: 8px; left: 8px; }
+  #settings { right: 8px; }
+  #btnSettings { right: 8px; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { /* 0.8배로 줄여도 세로가 모자란 창 */
+  #hours { display: none; } #now { top: .75rem; } #cities { top: 4rem; } #temp { font-size: 4rem; } #detail { margin-top: .5rem; }
+  #week { top: 4.5rem; } #week li { height: 2.125rem; line-height: 2.125rem; }
+}
+.standalone #now, .standalone #cities, .standalone #week, .standalone #panel, .standalone #settings, .standalone #btnSettings, .standalone footer { margin-top: 20px; }
+@media (max-aspect-ratio: 999/1000) { .standalone footer, .standalone #panel { margin-top: 0; } }
