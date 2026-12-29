@@ -97,8 +97,10 @@
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nattribute vec3 aWin; varying vec3 vWin; varying float vUp; uniform float uTime; uniform vec2 uWind;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = normal.y; vWin = aWin;' + (sway ?
+          // 돌풍이 바람 방향으로 물결처럼 지나가고, 바람이 셀수록 잎이 잘게 떤다
+          'float ws = length(uWind); float gust = .5 + .5*sin(dot(position.xz, uWind)/max(ws, .001)*.8 - uTime*1.5);' +
           'float sw = sin(uTime*1.1 + position.x*1.7 + position.z*1.3) + .4*sin(uTime*2.3 + position.x*4.);' +
-          'transformed.xz += uWind * aWin.x * (.35 + .3*sw); vWin = vec3(0.);' : ''));
+          'transformed.xz += uWind * aWin.x * (.35 + .3*sw + ws*(2.2*gust*gust + .5*sin(uTime*7. + position.x*5. + position.z*3.))); vWin = vec3(0.);' : ''));
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWin; varying float vUp; uniform float uNight; uniform float uSnow; uniform float uWet;' +
           'float h21(vec2 p){ p = fract(p*vec2(.1031,.1130)); p += dot(p, p.yx + 33.33); return fract((p.x+p.y)*p.x*7.3); }')

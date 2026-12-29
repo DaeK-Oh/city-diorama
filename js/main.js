@@ -79,7 +79,7 @@
       }
       model = city.build(month); built = city.id + month; scene.add(model.group);
       showcase.setPlate(city.plate, city.base); clouds.setStyle(city.country === '한국');
-      if (model.flora.fall) drift.material.uniforms.uColor.value.set(model.flora.fall);
+      drift.material.uniforms.uColor.value.set(model.flora.fall || model.flora.leaf[0]);
     }
 
     /* ---- 상태 ---- */
@@ -124,8 +124,9 @@
       target.cover = Math.max(w.kind === 'snow' ? 0.9 : 0, clamp01(w.snowDepth / 0.04) * 0.9);
       target.wet = target.rain > 0 ? 1 : 0;
       target.ice = 1 - smooth(-12, 0, w.temp); // 영하로 내려가면 강가부터 얼고, 영하 12도면 전체 결빙
-      target.wind = clamp01((w.wind - 3) / 9);
-      target.petals = model.flora.fall && !target.rain && !target.snow ? 0.35 + 0.65 * target.wind : 0;
+      target.wind = clamp01((w.wind - 1) / 11); // 초속 1m부터 바람결이 보이고 12m면 최대
+      // 꽃잎과 낙엽 철이 아니어도 바람이 세면 잎이 날린다
+      target.petals = target.rain || target.snow ? 0 : model.flora.fall ? 0.35 + 0.65 * target.wind : smooth(0.3, 0.8, target.wind) * 0.6;
       // 풍향은 불어오는 방향이므로 불어가는 방향으로 뒤집는다
       var a = w.windDir * Math.PI / 180, mag = 0.05 + 0.025 * Math.min(w.wind, 14);
       windTo = [-Math.sin(a) * mag, Math.cos(a) * mag];
@@ -184,16 +185,50 @@
       var unit = Math.max(3, Math.min((x1 - x0) / 19.4, (y1 - y0) / 17)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, D = H / unit / 2 / tan + 2;
       renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.userData.dist = D; camera.near = Math.max(1, D - 30); camera.far = D + 60;
-      camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
-      snow.material.uniforms.uPx.value = drift.material.uniforms.uPx.value = H * ratio / 2 / tan;
+      view.cx = cx; view.cy = cy; view.px = H * ratio / 2 / tan; frame();
+    }
+    // 두 손가락 확대: 손가락 사이 지점을 중심으로 커지고, 손을 떼면 원래 크기로 돌아온다
+    var ZOOM_MAX = 3.5, view = { cx: 0, cy: 0, px: 1, zoom: 1, x: 0, y: 0 }, pinch = null, wheelAt = -9; // x, y: 확대 중 큐브 중심이 밀린 거리(px)
+    function frame() {
+      camera.zoom = view.zoom;
+      camera.setViewOffset(W, H, W / 2 - view.cx - view.x, H / 2 - view.cy - view.y, W, H);
+      snow.material.uniforms.uPx.value = drift.material.uniforms.uPx.value = view.px * view.zoom;
+      var o = (1 - 0.9 * clamp01((view.zoom - 1) / 0.4)).toFixed(2); // 커진 큐브와 글자가 겹쳐 보이지 않게
+      if (o !== view.o) { view.o = o; ['now', 'week', 'hours'].forEach(function (id) { $(id).style.opacity = o; }); }
+    }
+    function zoomTo(z, x, y, ax, ay) { // 큐브 위의 점 a가 화면의 (x, y)에 오게 한다
+      view.zoom = limit(z, 1, ZOOM_MAX); view.x = x - ax * view.zoom - view.cx; view.y = y - ay * view.zoom - view.cy; frame();
+    }
+    function anchor(x, y) { return [(x - view.cx - view.x) / view.zoom, (y - view.cy - view.y) / view.zoom]; }
+    function fingers(e) {
+      var a = e.targetTouches[0], b = e.targetTouches[1], dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+      return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.max(20, Math.sqrt(dx * dx + dy * dy)) };
+    }
+    function touch(e) { // 손가락 수가 바뀔 때마다
+      var n = e.targetTouches.length, was = pinch, f;
+      pinch = null;
+      if (n > 1) { f = fingers(e); dragging = false; vel = 0; pinch = { k: view.zoom / f.d, a: anchor(f.x, f.y) }; }
+      else if (n && (was || !dragging)) down(e.targetTouches[0].clientX);
+      else if (!n) up();
     }
     function down(x) { dragging = true; lastX = x; vel = 0; }
     function move(x) { if (!dragging) return; vel = (x - lastX) * 0.006; spin -= vel; lastX = x; }
     function up() { dragging = false; }
     var cv = $('stage'); // iOS 12에는 Pointer Events가 없다
-    cv.addEventListener('touchstart', function (e) { down(e.touches[0].clientX); });
-    cv.addEventListener('touchmove', function (e) { e.preventDefault(); move(e.touches[0].clientX); }, { passive: false });
-    cv.addEventListener('touchend', up); cv.addEventListener('touchcancel', up);
+    cv.addEventListener('touchstart', touch); cv.addEventListener('touchend', touch); cv.addEventListener('touchcancel', touch);
+    cv.addEventListener('touchmove', function (e) {
+      e.preventDefault();
+      if (!pinch) return move(e.targetTouches[0].clientX);
+      if (e.targetTouches.length > 1) { var f = fingers(e); zoomTo(f.d * pinch.k, f.x, f.y, pinch.a[0], pinch.a[1]); }
+    }, { passive: false });
+    // iOS는 user-scalable=no를 무시하고 페이지를 확대하므로 직접 막는다
+    ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+    // PC에서는 휠로 확대하고, 휠을 멈추면 돌아온다
+    cv.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var a = anchor(e.clientX, e.clientY); wheelAt = time;
+      zoomTo(view.zoom * Math.exp(-limit(e.deltaY * (e.deltaMode ? 30 : 1), -100, 100) * (e.ctrlKey ? 0.01 : 0.003)), e.clientX, e.clientY, a[0], a[1]);
+    }, { passive: false });
     cv.addEventListener('mousedown', function (e) { down(e.clientX); });
     window.addEventListener('mousemove', function (e) { move(e.clientX); }); window.addEventListener('mouseup', up);
     window.addEventListener('resize', resize);
@@ -221,7 +256,7 @@
 
       clouds.material.color.copy(CLOUD_N).lerp(t1.copy(WHITE).lerp(CLOUD_W, now.gold).lerp(CLOUD_G, g * (now.snow > 0.3 ? 0.5 : 0.95)), day);
       clouds.material.emissive.copy(clouds.material.color).multiplyScalar(0.3 + 0.1 * day * (1 - g) + fl * 0.4);
-      clouds.update(dt, now.cloud, wv.x * 0.9, wv.y * 0.9, spin - 0.46);
+      var blow = 0.9 + now.wind; clouds.update(dt, now.cloud, wv.x * blow, wv.y * blow, spin - 0.46);
       var clear = clamp01(1 - g * 1.4);
       sol.ball.material.opacity = clear; sol.halo.material.opacity = clear * (0.82 + 0.1 * Math.sin(time * 0.5));
       moon.ball.material.opacity = clear * (1 - day); moon.halo.material.opacity = 0.55 * clear * (1 - day);
@@ -229,14 +264,22 @@
       rain.visible = now.rain > 0.02; snow.visible = now.snow > 0.02; drift.visible = now.petals > 0.02;
       wind.visible = now.wind > 0.03; fog.visible = now.fog > 0.02;
       var su = snow.material.uniforms, du = drift.material.uniforms;
-      su.uAmount.value = now.snow; su.uShift.value.x = (su.uShift.value.x + wv.x * dt * 0.1) % 1; su.uShift.value.y = (su.uShift.value.y + wv.y * dt * 0.1) % 1;
-      du.uAmount.value = now.petals; du.uShift.value.x = (du.uShift.value.x + wv.x * dt * 0.2) % 1; du.uShift.value.y = (du.uShift.value.y + wv.y * dt * 0.2) % 1;
-      wind.material.uniforms.uAmount.value = now.wind * (0.5 + 0.35 * day);
+      su.uAmount.value = now.snow; var sb = dt * (0.1 + 0.15 * now.wind), db = dt * (0.2 + 0.3 * now.wind);
+      su.uShift.value.x = (su.uShift.value.x + wv.x * sb) % 1; su.uShift.value.y = (su.uShift.value.y + wv.y * sb) % 1;
+      du.uAmount.value = now.petals; du.uShift.value.x = (du.uShift.value.x + wv.x * db) % 1; du.uShift.value.y = (du.uShift.value.y + wv.y * db) % 1;
+      var wu = wind.material.uniforms; wu.uAmount.value = now.wind; wu.uFade.value = Math.min(1, now.wind * 8) * (0.55 + 0.35 * day);
+      wu.uRun.value = (wu.uRun.value + dt * (0.06 + 0.16 * now.wind)) % 1;
       fog.amount.value = now.fog;
       showcase.label.material.opacity = 0.85 + 0.15 * day;
 
       turn += ((auto ? 0.07 : 0) - turn) * e; // 한 바퀴에 약 90초
-      if (!dragging) { spin += turn * dt - vel; vel *= Math.exp(-dt * 3); }
+      if (!pinch && view.zoom + Math.abs(view.x) + Math.abs(view.y) !== 1 && time - wheelAt > 0.6) {
+        var ease = Math.exp(-dt * 7);
+        view.zoom = 1 + (view.zoom - 1) * ease; view.x *= ease; view.y *= ease;
+        if (view.zoom < 1.002 && Math.abs(view.x) + Math.abs(view.y) < 0.5) { view.zoom = 1; view.x = view.y = 0; }
+        frame();
+      }
+      if (!dragging && !pinch) { spin += turn * dt - vel; vel *= Math.exp(-dt * 3); }
       var az = -0.46 + spin, el = 0.39, D = camera.userData.dist;
       camera.position.set(Math.sin(az) * Math.cos(el) * D, 3.05 + Math.sin(el) * D, Math.cos(az) * Math.cos(el) * D);
       camera.lookAt(0, 3.05, 0);

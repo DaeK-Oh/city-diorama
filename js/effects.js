@@ -207,25 +207,38 @@
     o.frustumCulled = false; return o;
   }
 
-  /* 바람결: 휘어진 띠를 따라 밝은 구간이 지나간다 */
+  /* 바람결: 바람 방향으로 흐르다 소용돌이를 그리는 선. 밝은 구간이 선을 따라 지나간다.
+     uAmount는 바람 세기(보이는 선의 수), uRun은 누적 이동량 */
   function windLines() {
-    var P = [], A = [], i, k, N = 36;
-    for (i = 0; i < 11; i++) {
-      var y = 1.7 + rand() * 3.2, z = (i / 10 - 0.5) * 10, ph = rand();
+    var P = [], D = [], A = [], O = [], i, k, COUNT = 14, N = 90;
+    for (i = 0; i < COUNT; i++) {
+      var y0 = 1.5 + rand() * 3.3, z0 = (((i * 0.618 + 0.2) % 1) - 0.5) * 9.5, ph = rand(), wave = rand() * 6, pts = [];
+      var loop = i % 3 < 2 ? 0.45 + rand() * 0.25 : 0, at = 0.35 + rand() * 0.3, span = 0.2; // 셋 중 둘은 고리를 그린다
+      for (k = 0; k <= N; k++) {
+        var s = k / N, x = (s - 0.5) * 15, u = loop ? Kit.clamp01((s - at) / span) : 0, th = u * Math.PI * 2;
+        // 고리 구간에서도 조금씩 앞으로 나아간다
+        pts.push(new T.Vector3(x + loop * Math.sin(th) * 1.9, y0 + Math.sin(x * 0.7 + wave) * 0.2 + loop * (1 - Math.cos(th)), z0 + Math.sin(x * 0.45 + wave) * 0.4 + loop * 0.5 * Math.sin(th / 2)));
+      }
       for (k = 0; k < N; k++) {
-        var a = k / N, b = (k + 1) / N;
-        [[a, -1], [b, -1], [b, 1], [a, -1], [b, 1], [a, 1]].forEach(function (v) { P.push((v[0] - 0.5) * 13, y, z); A.push(v[0], v[1], ph); });
+        [[k, -1], [k + 1, -1], [k + 1, 1], [k, -1], [k + 1, 1], [k, 1]].forEach(function (v) {
+          var p = pts[v[0]], d = pts[Math.min(N, v[0] + 1)].clone().sub(pts[Math.max(0, v[0] - 1)]).normalize();
+          P.push(p.x, p.y, p.z); D.push(d.x, d.y, d.z); A.push(v[0] / N, v[1], ph); O.push(i / COUNT);
+        });
       }
     }
     var g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(A, 3));
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aDir', new T.Float32BufferAttribute(D, 3));
+    g.setAttribute('aS', new T.Float32BufferAttribute(A, 3)); g.setAttribute('aO', new T.Float32BufferAttribute(O, 1));
     var o = new T.Mesh(g, shader(
-      'attribute vec3 aS; uniform float uTime; varying float vA; varying vec3 vW; void main(){ vec3 p = position;' +
-      ' p.y += sin(p.x*.8 + aS.z*20.)*.22 + aS.y*.022; p.z += sin(p.x*.5 + aS.z*30.)*.35;' +
-      ' float h = fract(uTime*.075 + aS.z)*1.6 - .3; float d = h - aS.x; vA = (1. - smoothstep(0., .3, d))*smoothstep(-.012, .01, d);' +
-      ' vec4 w = modelMatrix*vec4(p,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-      'varying float vA; varying vec3 vW; uniform float uAmount; void main(){ if (max(abs(vW.x),abs(vW.z)) > 5.95) discard; gl_FragColor = vec4(1.,1.,1., vA*uAmount); }',
-      { uTime: U.uTime, uAmount: { value: 0 } }, { transparent: true, depthWrite: false, side: T.DoubleSide }));
+      'attribute vec3 aDir, aS; attribute float aO; uniform float uRun, uAmount; varying float vA, vS; varying vec3 vW; void main(){' +
+      ' float d = fract(uRun + aS.z)*1.5 - aS.x, tail = smoothstep(.5, 0., d)*step(0., d);' +
+      ' vA = tail * smoothstep(aO - .08, aO + .02, .12 + uAmount); vS = aS.y;' +
+      ' vec4 w = modelMatrix*vec4(position, 1.), mv = viewMatrix*w; vW = w.xyz;' +
+      ' vec2 t = (modelViewMatrix*vec4(aDir, 0.)).xy; t /= max(length(t), .001);' + // 폭은 항상 화면 쪽을 향한다
+      ' mv.xy += vec2(-t.y, t.x)*aS.y*(.02 + .06*tail)*smoothstep(-.005, .09, d); gl_Position = projectionMatrix*mv; }',
+      'varying float vA, vS; varying vec3 vW; uniform float uFade, uLight; void main(){ float e = max(abs(vW.x), abs(vW.z)), a = vA*uFade*(1. - smoothstep(5., 5.9, e)); if (a < .01) discard;' +
+      ' vec3 c = mix(vec3(1.), vec3(.4,.6,.74), smoothstep(.55, .85, abs(vS))*uLight*.8); gl_FragColor = vec4(c, a); }',
+      { uRun: { value: 0 }, uAmount: { value: 0 }, uFade: { value: 0 }, uLight: U.uLight }, { transparent: true, depthWrite: false, side: T.DoubleSide }));
     o.frustumCulled = false; return o;
   }
 
