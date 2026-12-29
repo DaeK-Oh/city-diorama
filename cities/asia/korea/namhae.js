@@ -8,7 +8,7 @@
   function paddy(x) { return C.bump(x, 0, 0.35, 0, 1.35); } // 다랭이논이 있는 비탈
 
   C.define({
-    id: 'namhae', name: '남해', plate: 'NAMHAE', continent: '아시아', country: '한국', lat: 34.8377, lon: 127.8924, tz: 'Asia/Seoul', offset: 32400,
+    id: 'namhae', name: '남해', plate: 'NAMHAE', base: '#80503a', continent: '아시아', country: '한국', lat: 34.8377, lon: 127.8924, tz: 'Asia/Seoul', offset: 32400,
     mean: [3, 4, 8, 13, 18, 22, 25, 26, 22, 17, 11, 5], freeze: 0, ground: 'grass', sand: '#a89c86', beach: 0.14, margin: 0.6, water: '#58aab0',
     shore: function (x, z) { return Math.max(island(x, z), main(x, z), C.islet(x, z, 4.9, 5.0, 0.6)); },
     hills: function (x, z) {

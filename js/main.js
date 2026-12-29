@@ -15,7 +15,7 @@
   function put(key, v) { try { localStorage.setItem(key, v); } catch (e) { /* 사생활 보호 모드 */ } }
   var city = Cities.seoul;
   [query.city, get(HOME_KEY), get(CITY_KEY)].some(function (id) { if (Cities.hasOwnProperty(id)) { city = Cities[id]; return true; } return false; });
-  var canPreview = get(PREVIEW_KEY) !== '0';
+  var canPreview = get(PREVIEW_KEY) === '1';
   var preview = canPreview ? { weather: query.weather, month: query.month, hour: query.hour } : {};
 
   /* ---- 언어: 한국어 문구를 그대로 키로 쓴다 ---- */
@@ -24,6 +24,8 @@
     '날씨 디오라마': 'Weather Diorama', '최고 / 최저': 'High / Low', '체감': 'Feels like', '바람': 'Wind', '습도': 'Humidity', '미세먼지': 'PM10', '초미세먼지': 'PM2.5',
     '맑음': 'Clear', '대체로 맑음': 'Mostly clear', '구름 조금': 'Partly cloudy', '구름': 'Cloudy', '흐림': 'Overcast', '안개': 'Fog', '어는 비': 'Freezing rain', '이슬비': 'Drizzle',
     '약한 비': 'Light rain', '비': 'Rain', '강한 비': 'Heavy rain', '눈': 'Snow', '많은 눈': 'Heavy snow', '뇌우': 'Thunderstorm', '강풍': 'Windy', '강한 바람': 'Strong wind',
+    '기상특보': 'Weather alerts', '예보로 추정 · 공식 발표 아님': 'Estimate, not official', '해당 없음': 'None', '지금': 'now', '내일': 'tomorrow',
+    '호우': 'Heavy rain', '대설': 'Heavy snow', '폭염': 'Heat', '한파': 'Cold', '주의보': 'advisory', '경보': 'warning',
     '좋음': 'Good', '보통': 'Moderate', '나쁨': 'Bad', '매우 나쁨': 'Very bad', '정보 없음': 'No data', '오늘': 'Today',
     '일': 'Sun', '월': 'Mon', '화': 'Tue', '수': 'Wed', '목': 'Thu', '금': 'Fri', '토': 'Sat',
     '북': 'N', '북동': 'NE', '동': 'E', '남동': 'SE', '남': 'S', '남서': 'SW', '서': 'W', '북서': 'NW',
@@ -76,7 +78,7 @@
         model.group.traverse(function (o) { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
       }
       model = city.build(month); built = city.id + month; scene.add(model.group);
-      showcase.setPlate(city.plate);
+      showcase.setPlate(city.plate, city.base); clouds.setStyle(city.country === '한국');
       if (model.flora.fall) drift.material.uniforms.uColor.value.set(model.flora.fall);
     }
 
@@ -146,9 +148,9 @@
     /* ---- 색 ---- */
     // 큐브 뒤의 단색 배경 [낮, 밤]. 큐브 속 하늘과 다른 계열로 골라 윤곽이 드러나게 한다
     var PAGE = {
-      clear: ['#f9e7bd', '#2b2f5b'], partly: ['#f3e6cb', '#2d3558'], overcast: ['#dcd6ca', '#2f3440'], fog: ['#e4e0d8', '#3a3d47'],
-      drizzle: ['#b9ced0', '#24383f'], rain: ['#a6c0c6', '#20343d'], thunder: ['#b5afcb', '#2a2744'], snow: ['#dbe8f2', '#34466a']
-    }, DAWN = '#f6cdc4', DUSK = '#e9c0d2';
+      clear: ['#fdf5df', '#434874'], partly: ['#faf3e4', '#454d71'], overcast: ['#eeebe4', '#474c59'], fog: ['#f2f0eb', '#50535e'],
+      drizzle: ['#dce8e9', '#3b5058'], rain: ['#d2e1e5', '#364c56'], thunder: ['#dcd8e8', '#423f5f'], snow: ['#edf4f9', '#4a5b7e']
+    }, DAWN = '#fbe8e2', DUSK = '#f5e2ea';
     function pageColor(w) {
       var p = PAGE[w.kind];
       if (target.day < 0.45) return p[1]; // 글자색(body.dark)과 같은 기준으로 바꿔 항상 읽히게 한다
@@ -177,13 +179,12 @@
       // 글자는 창 크기에 비례하고(css의 rem), 큐브는 글자를 뺀 나머지 영역을 채운다
       var s = wide ? limit(Math.min(W / 1024, H / 690), 0.8, 1.6) : phone ? limit(Math.min(W / 390, H / 760), 0.85, 1.2) : limit(Math.min(W / 768, H / 940), 0.8, 1.6);
       document.documentElement.style.fontSize = 16 * s + 'px';
-      var x0 = wide ? 215 * s : 0, x1 = wide ? W - 215 * s : W, y0 = bar + (wide ? 28 : phone ? 206 : 212) * s, y1 = H - 44 - (wide ? 84 : phone ? 222 : 122) * s;
+      var x0 = wide ? 236 * s : 0, x1 = wide ? W - 215 * s : W, y0 = bar + (wide ? 28 : phone ? 280 : 258) * s, y1 = H - 12 - (wide ? 92 : phone ? 232 : 92) * s;
       // 회전과 원근을 포함한 큐브의 폭은 19.4, 높이는 17
       var unit = Math.max(3, Math.min((x1 - x0) / 19.4, (y1 - y0) / 17)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, D = H / unit / 2 / tan + 2;
       renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.userData.dist = D; camera.near = Math.max(1, D - 30); camera.far = D + 60;
       camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
-      $('btnSpin').style.left = cx + 'px'; $('btnSpin').style.top = Math.min(y1, cy + unit * 8.7) + 'px';
       snow.material.uniforms.uPx.value = drift.material.uniforms.uPx.value = H * ratio / 2 / tan;
     }
     function down(x) { dragging = true; lastX = x; vel = 0; }
@@ -220,7 +221,7 @@
 
       clouds.material.color.copy(CLOUD_N).lerp(t1.copy(WHITE).lerp(CLOUD_W, now.gold).lerp(CLOUD_G, g * (now.snow > 0.3 ? 0.5 : 0.95)), day);
       clouds.material.emissive.copy(clouds.material.color).multiplyScalar(0.3 + 0.1 * day * (1 - g) + fl * 0.4);
-      clouds.update(dt, now.cloud, wv.x * 0.9, wv.y * 0.9);
+      clouds.update(dt, now.cloud, wv.x * 0.9, wv.y * 0.9, spin - 0.46);
       var clear = clamp01(1 - g * 1.4);
       sol.ball.material.opacity = clear; sol.halo.material.opacity = clear * (0.82 + 0.1 * Math.sin(time * 0.5));
       moon.ball.material.opacity = clear * (1 - day); moon.halo.material.opacity = 0.55 * clear * (1 - day);
@@ -232,7 +233,7 @@
       du.uAmount.value = now.petals; du.uShift.value.x = (du.uShift.value.x + wv.x * dt * 0.2) % 1; du.uShift.value.y = (du.uShift.value.y + wv.y * dt * 0.2) % 1;
       wind.material.uniforms.uAmount.value = now.wind * (0.5 + 0.35 * day);
       fog.amount.value = now.fog;
-      showcase.label.material.opacity = 0.55 + 0.45 * day;
+      showcase.label.material.opacity = 0.85 + 0.15 * day;
 
       turn += ((auto ? 0.07 : 0) - turn) * e; // 한 바퀴에 약 90초
       if (!dragging) { spin += turn * dt - vel; vel *= Math.exp(-dt * 3); }
@@ -294,6 +295,18 @@
       var a = Weather.cachedAir(city) || air || {};
       $('pm10').innerHTML = dust(a.pm10, [30, 80, 150]); $('pm25').innerHTML = dust(a.pm25, [15, 35, 75]);
     }
+    // 특보 기준에 드는 예보. 3시간 넘게 갱신하지 못했으면 '해당 없음'으로 오해하지 않도록 정보 없음으로 둔다
+    function alertRows() {
+      if (!weather.alerts || Date.now() - weather.at > 3 * 3600000) return '<li>' + L('정보 없음') + '</li>';
+      if (!weather.alerts.length) return '<li>' + L('해당 없음') + '</li>';
+      var t = cityTime().toISOString();
+      return weather.alerts.map(function (a) {
+        var h = a.time && +a.time.slice(11, 13), when = '';
+        if (a.time) when = a.time.slice(0, 13) <= t.slice(0, 13) ? L('지금') : (a.time.slice(0, 10) > t.slice(0, 10) ? L('내일') + ' ' : '') + (lang === 'en' ? h + ':00' : h + '시부터');
+        // 영어로 강풍은 'Windy'라서 특보 이름은 따로 쓴다
+        return '<li><i style="background:' + (a.level === 2 ? DOT[3] : DOT[2]) + '"></i>' + (lang === 'en' ? (a.type === '강풍' ? 'Strong wind' : L(a.type)) + ' ' : a.type) + L(a.level === 2 ? '경보' : '주의보') + (when ? '<span>' + when + '</span>' : '') + '</li>';
+      }).join('');
+    }
     function weekRow(d, today) {
       var p = d.date.split('-'), wd = new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).getUTCDay();
       return '<li><span>' + L(d.date === today ? '오늘' : DAYS[wd]) + '</span><svg viewBox="0 0 24 24" role="img" aria-label="' + L(d.label) + '">' + ICON[d.kind] + '</svg><em>' +
@@ -308,7 +321,8 @@
       var p = isPreview(), s = '';
       $('city').textContent = cityName(city); $('cityEn').textContent = lang === 'en' ? '' : english(city); document.title = L('날씨 디오라마') + ' · ' + cityName(city); $('clock').textContent = preview.hour ? hm(new Date(w.hour * 3600000)) : hm(cityTime());
       if (weather || p) { $('temp').textContent = deg(w.temp); $('emoji').textContent = emoji(w); $('cond').textContent = L(w.label || LABEL[w.kind]); }
-      $('detail').style.visibility = $('hours').style.visibility = $('week').style.visibility = weather && !p ? 'visible' : 'hidden';
+      $('detail').hidden = $('alert').hidden = !weather || p;
+      $('hours').style.visibility = $('week').style.visibility = weather && !p ? 'visible' : 'hidden';
       if (weather) {
         $('hilo').textContent = deg(w.hi) + ' / ' + deg(w.lo); $('feels').textContent = deg(w.feels);
         $('wind').textContent = L(DIRS[Math.round(w.windDir / 45) % 8]) + (lang === 'en' ? ' ' : '풍 ') + w.wind.toFixed(1) + ' m/s'; $('humid').textContent = Math.round(w.humidity) + '%';
@@ -317,6 +331,7 @@
         }).join('');
         var today = cityTime().toISOString().slice(0, 10);
         $('week').innerHTML = (weather.days || []).filter(function (d) { return d.date >= today; }).map(function (d) { return weekRow(d, today); }).join('');
+        $('alerts').innerHTML = alertRows();
         drawAir();
         s = hm(new Date(weather.at + weather.offset * 1000)); s = (live ? '' : L('연결 안 됨') + ' · ') + (lang === 'en' ? 'Updated ' + s : s + ' 업데이트');
       }
@@ -431,7 +446,7 @@
     function drawLanguage() {
       document.documentElement.lang = lang;
       [].forEach.call(document.querySelectorAll('[data-t]'), function (n) { n.textContent = L(n.getAttribute('data-t')); });
-      [].forEach.call(document.querySelectorAll('[data-ta]'), function (n) { n.setAttribute('aria-label', L(n.getAttribute('data-ta'))); });
+      [].forEach.call(document.querySelectorAll('[data-ta]'), function (n) { n.setAttribute('aria-label', L(n.getAttribute('data-ta'))); if (n.className === 'icon') n.title = L(n.getAttribute('data-ta')); });
       if (!weather) $('cond').textContent = L('날씨를 불러오는 중');
       fillCities(); drawSettings();
     }

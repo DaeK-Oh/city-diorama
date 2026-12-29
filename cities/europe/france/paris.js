@@ -36,7 +36,7 @@
   }
 
   C.define({
-    id: 'paris', name: '파리', plate: 'PARIS', continent: '유럽', country: '프랑스', lat: 48.8566, lon: 2.3522, tz: 'Europe/Paris', offset: 3600,
+    id: 'paris', name: '파리', plate: 'PARIS', base: '#5c5768', continent: '유럽', country: '프랑스', lat: 48.8566, lon: 2.3522, tz: 'Europe/Paris', offset: 3600,
     mean: [5, 6, 9, 12, 16, 19, 21, 21, 17, 13, 8, 6], flora: C.FLORA.west, margin: 0.52, ground: '#d3cbba', open: 0.58,
     shore: function (x, z) {
       var a = (x - NX) / 1.35, b = (z - riverZ(NX)) / 0.62, isle = (1 - Math.sqrt(a * a + b * b)) * 0.5; // 시테섬

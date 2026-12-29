@@ -25,7 +25,7 @@
   }
 
   C.define({
-    id: 'busan', name: '부산', plate: 'BUSAN', continent: '아시아', country: '한국', lat: 35.1796, lon: 129.0756, tz: 'Asia/Seoul', offset: 32400,
+    id: 'busan', name: '부산', plate: 'BUSAN', base: '#34566f', continent: '아시아', country: '한국', lat: 35.1796, lon: 129.0756, tz: 'Asia/Seoul', offset: 32400,
     mean: [3, 5, 9, 14, 18, 21, 25, 27, 23, 18, 12, 6], freeze: 0, sand: '#e6d6ac', beach: 0.38, margin: 0.85, townTop: -4,
     shore: function (x, z) { return Math.max(coast(x) - z, C.islet(x, z, 4.9, 4.9, 0.55), C.islet(x, z, 3.95, 5.25, 0.42), C.islet(x, z, 5.6, 4.35, 0.32)); },
     hills: function (x, z) {
@@ -36,6 +36,8 @@
     keep: [[3.9, -0.45, 1.35, 0.85], [1.75, -0.1, 0.7, 0.7], [-1.7, -0.75, 0.9, 0.8], [-0.05, 0.0, 0.95, 0.65], [-4.6, -1.8, 1.4, 1.2]],
     block: C.midrise({ tones: ['#e9e3d8', '#d7cfc2', '#c7d3d8', '#e6d3c0', '#eeebe3', '#cfd9d6'], glass: 0.5, core: function (x, z) { return 0.75 * C.bump(x, z, 2.4, -0.6, 1.9); } }),
     forest: { n: 170, skip: function (x, z) { return z > 3 || C.hyp(x + 1.7, z + 0.75) < 0.3 || (x < -3.2 && z > -2.6); } }, bank: 26,
+    gulls: [[-2.6, 3.4, 2.0, 1.2, 3.0, 0.3, 1.05], [-1.2, 3.7, 2.8, 1.3, 3.7, -0.24, 0.9], [1.6, 3.6, 2.6, 1.2, 3.3, 0.27, 1.0], [2.6, 3.4, 2.0, 1.3, 4.1, -0.28, 0.85],
+      [-3.6, 2.9, 1.1, 0.8, 1.9, 0.45, 0.85], [0.3, 2.5, 1.6, 0.6, 1.7, -0.36, 0.85], [4.2, 4.6, 0.9, 0.65, 2.0, 0.5, 0.8]],
     landmarks: function (B, h) {
       C.suspension(B, [-5.98, 4.1], [5.98, 3.3], { y: 0.66, top: 2.35, w: 0.54, t: [0.32, 0.68], color: '#f0f2f2', cable: '#dfe6ea', double: true, n: 34 });
       [0.06, 0.15, 0.24, 0.76, 0.85, 0.94].forEach(function (t) { B.box(-5.98 + 11.96 * t, -0.7, 4.1 - 0.8 * t, 0.16, 1.2, 0.46, '#cfccc2'); });

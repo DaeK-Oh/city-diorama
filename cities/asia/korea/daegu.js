@@ -27,7 +27,7 @@
   }
 
   C.define({
-    id: 'daegu', name: '대구', plate: 'DAEGU', continent: '아시아', country: '한국', lat: 35.8714, lon: 128.6014, tz: 'Asia/Seoul', offset: 32400,
+    id: 'daegu', name: '대구', plate: 'DAEGU', base: '#7a4a3c', continent: '아시아', country: '한국', lat: 35.8714, lon: 128.6014, tz: 'Asia/Seoul', offset: 32400,
     mean: [1, 4, 9, 15, 20, 24, 27, 27, 22, 16, 9, 3], margin: 0.5, townTop: -2.6,
     shore: function (x, z) { return Math.min(Math.abs(x - riverX(z)) - 0.34, lake(x, z)); },
     hills: function (x, z) {

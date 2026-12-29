@@ -14,7 +14,7 @@
   }
 
   C.define({
-    id: 'ansan', name: '안산', plate: 'ANSAN', continent: '아시아', country: '한국', lat: 37.3219, lon: 126.8309, tz: 'Asia/Seoul', offset: 32400,
+    id: 'ansan', name: '안산', plate: 'ANSAN', base: '#3f6163', continent: '아시아', country: '한국', lat: 37.3219, lon: 126.8309, tz: 'Asia/Seoul', offset: 32400,
     mean: [-3, -1, 5, 11, 17, 22, 25, 26, 21, 15, 7, -1], freeze: 0.4, margin: 0.75, beach: 0.42, sand: '#9b9083', open: 0.52,
     shore: function (x, z) { return Math.max(x - coast(z), daebu(x, z), plant(x, z), C.islet(x, z, -4.3, 4.2, 0.85)); },
     hills: function (x, z) { return C.peaks([[-4.8, -3.4, 1.0, 0.9], [-3.4, -4.2, 0.75, 0.7], [5.4, -5.2, 1.4, 1.1], [3.4, -5.6, 1.0, 0.9]], x, z) + 0.62 * C.bump(x, z, -4.3, 4.2, 0.45); },

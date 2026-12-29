@@ -5,7 +5,7 @@
   function riverZ(x) { return 2.3 + 0.5 * Math.sin(x * 0.6 + 1.2); }
 
   C.define({
-    id: 'gwangju', name: '광주', plate: 'GWANGJU', continent: '아시아', country: '한국', lat: 35.1595, lon: 126.8526, tz: 'Asia/Seoul', offset: 32400,
+    id: 'gwangju', name: '광주', plate: 'GWANGJU', base: '#54603f', continent: '아시아', country: '한국', lat: 35.1595, lon: 126.8526, tz: 'Asia/Seoul', offset: 32400,
     mean: [1, 3, 8, 14, 19, 23, 26, 27, 23, 16, 10, 3], margin: 0.6, townTop: -2.6,
     shore: function (x, z) { return Math.abs(z - riverZ(x)) - 0.5; },
     hills: function (x, z) { // 넓고 완만한 무등산

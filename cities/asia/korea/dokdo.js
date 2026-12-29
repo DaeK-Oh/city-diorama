@@ -6,7 +6,7 @@
   function dongdo(x, z) { return C.islet(x * 0.92, z, 2.5, 0.2, 2.05) + 0.18 * Math.sin(x * 2.7 - z * 2.9) + 0.12 * Math.cos(z * 4.4 + x * 2); }
 
   C.define({
-    id: 'dokdo', name: '독도', plate: 'DOKDO', continent: '아시아', country: '한국', lat: 37.2426, lon: 131.8597, tz: 'Asia/Seoul', offset: 32400,
+    id: 'dokdo', name: '독도', plate: 'DOKDO', base: '#40506a', continent: '아시아', country: '한국', lat: 37.2426, lon: 131.8597, tz: 'Asia/Seoul', offset: 32400,
     mean: [4, 4, 7, 12, 16, 20, 23, 25, 21, 17, 12, 7], freeze: 0, sand: '#7d7264', beach: 0.1,
     shore: function (x, z) { return Math.max(seodo(x, z), dongdo(x, z)); },
     hills: function (x, z) {

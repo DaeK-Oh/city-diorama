@@ -5,7 +5,7 @@
   function lake(x, z) { var a = (x - 1.7) / 2.1, b = (z - 3.5) / 1.15; return (Math.sqrt(a * a + b * b) - 1) * 1.3 + 0.09 * Math.sin(x * 3 + z * 2); }
 
   C.define({
-    id: 'bucheon', name: '부천', plate: 'BUCHEON', continent: '아시아', country: '한국', lat: 37.5034, lon: 126.766, tz: 'Asia/Seoul', offset: 32400,
+    id: 'bucheon', name: '부천', plate: 'BUCHEON', base: '#6b4a5c', continent: '아시아', country: '한국', lat: 37.5034, lon: 126.766, tz: 'Asia/Seoul', offset: 32400,
     mean: [-2, 1, 6, 12, 17, 22, 25, 26, 21, 15, 7, 0], margin: 0.95, townTop: -3.8, open: 0.64,
     shore: lake,
     hills: function (x, z) { return C.peaks([[3.6, -4.6, 1.55, 1.25], [1.2, -5.4, 1.15, 1.1], [5.5, -5.2, 1.3, 1.0], [-1.6, -5.9, 0.8, 1.1]], x, z, 0.08) * (1 - K.smooth(-3.6, -2.7, z)); },

@@ -24,7 +24,7 @@
   }
 
   C.define({
-    id: 'nice', name: '니스', plate: 'NICE', continent: '유럽', country: '프랑스', lat: 43.7102, lon: 7.2620, tz: 'Europe/Paris', offset: 3600,
+    id: 'nice', name: '니스', plate: 'NICE', base: '#3a5b80', continent: '유럽', country: '프랑스', lat: 43.7102, lon: 7.2620, tz: 'Europe/Paris', offset: 3600,
     mean: [9, 9, 11, 13, 17, 21, 24, 24, 21, 17, 13, 10], flora: function (m) { var f = C.FLORA.dry(m), r = {}, k; for (k in f) r[k] = f[k]; r.hill = m > 5 && m < 10 ? '#93a562' : '#84a45c'; r.grass = '#a3bb6c'; return r; }, freeze: 0, sand: '#e3dac6', beach: 0.62, margin: 1.15, water: '#2fb4cc', open: 0.36, townTop: -3.8, ground: '#dccfb8',
     shore: function (x, z) { return coast(x) - z; },
     hills: function (x, z) { return C.peaks([[-5.2, -5.4, 1.6, 1.1], [-2.6, -5.8, 2.1, 1.1], [0.2, -5.7, 1.8, 1.2], [2.9, -5.6, 2.3, 1.1], [5.5, -5.1, 1.7, 1.0]], x, z) + 1.35 * Kit.smooth(1.45, 0.6, C.hyp(x - HX, (z - HZ) * 0.95)); },

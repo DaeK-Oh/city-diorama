@@ -26,24 +26,37 @@ body.dark { color: #eef2f8; }
 #cities button { width: 100px; height: 50px; font-size: 15px; line-height: 1.25; border-radius: 8px; }
 #cities button.on { background: #22303a; color: #fff; font-weight: 600; }
 #clock { margin-left: .75rem; vertical-align: middle; font-size: 1.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-#reading { margin: .375rem 0; }
+#now { left: 1.25rem; }
+#place { padding-left: .75rem; }
+#card { width: 15rem; margin-top: .75rem; padding: .375rem .75rem .75rem; border: 1px solid rgba(34,48,58,.28); border-radius: 12px; }
+#reading { margin: 0 0 .25rem; }
 #emoji { font-size: 3.25rem; line-height: 1; margin-left: .75rem; vertical-align: middle; }
 #temp { display: inline-block; vertical-align: middle; font-size: 5rem; line-height: 1.08; font-weight: 200; margin-left: -.3rem; letter-spacing: -.19rem; font-variant-numeric: tabular-nums; }
 #cond { font-size: 1.4375rem; font-weight: 500; }
-#detail { margin-top: 1.25rem; font-size: .9375rem; }
+#detail { margin-top: 1rem; font-size: .9375rem; }
 #detail div { margin-bottom: .45rem; }
-#detail dt { display: inline-block; width: 5.25rem; opacity: .72; }
+#detail dt { display: inline-block; width: 6.5rem; opacity: .72; }
+#detail svg { width: 1.125rem; height: 1.125rem; margin: -.125rem .3125rem 0 0; vertical-align: middle; }
 #detail dd { display: inline; font-weight: 600; font-variant-numeric: tabular-nums; }
 #detail i { display: inline-block; width: .5625rem; height: .5625rem; border-radius: 50%; margin-right: .375rem; }
 
-#hours { position: absolute; left: 25%; right: 25%; bottom: 1rem; display: flex; justify-content: space-between; list-style: none; pointer-events: none; }
+#alert { margin-top: .75rem; font-size: .9375rem; white-space: normal; }
+#alert h2 { font-size: inherit; font-weight: 400; opacity: .72; }
+#alert ul { list-style: none; margin: .25rem 0; }
+#alert li { font-weight: 600; line-height: 1.6; }
+#alert li i { display: inline-block; width: .5625rem; height: .5625rem; border-radius: 50%; margin-right: .375rem; }
+#alert li span { font-weight: 400; margin-left: .375rem; }
+#alert small { display: block; font-size: .75rem; opacity: .72; }
+
+#hours { position: absolute; left: 25%; right: 25%; bottom: .75rem; padding: .375rem .875rem; border: 1px solid rgba(34,48,58,.28); border-radius: 12px; display: flex; justify-content: space-between; list-style: none; pointer-events: none; }
 #hours li { font-size: .9375rem; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }
 #hours span, #hours b { display: block; }
 #hours span { opacity: .72; }
 #hours svg { display: block; width: 1.5rem; height: 1.5rem; margin: 0 auto; }
 #hours b { font-weight: 600; }
 
-#week { position: absolute; right: 2rem; top: 5.25rem; list-style: none; pointer-events: none; white-space: nowrap; }
+#week { position: absolute; right: 1.25rem; top: 5rem; padding: .375rem .75rem; border: 1px solid rgba(34,48,58,.28); border-radius: 12px; list-style: none; pointer-events: none; white-space: nowrap; }
+body.dark #week, body.dark #card, body.dark #hours { border-color: rgba(238,242,248,.38); }
 #week li { font-size: .9375rem; height: 2.75rem; line-height: 2.75rem; text-align: right; font-variant-numeric: tabular-nums; }
 #week span, #week em, #week b, #week u { display: inline-block; font-style: normal; text-decoration: none; }
 #week span { width: 2rem; text-align: left; }
@@ -53,15 +66,17 @@ body.dark { color: #eef2f8; }
 #week small { display: inline-block; width: .875rem; text-align: center; font-size: inherit; opacity: .72; }
 #week u { width: 2rem; text-align: left; opacity: .72; }
 
-#btnSpin { position: absolute; -webkit-transform: translateX(-50%); transform: translateX(-50%); height: 40px; padding: 0 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
-#btnSpin i, .switch i { display: inline-block; position: relative; width: 36px; height: 20px; margin-left: 9px; border-radius: 10px; vertical-align: middle; margin-top: -2px; background: rgba(110,125,138,.55); transition: background .2s; }
-#btnSpin i:after, .switch i:after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch i { display: inline-block; position: relative; width: 36px; height: 20px; margin-left: 9px; border-radius: 10px; vertical-align: middle; margin-top: -2px; background: rgba(110,125,138,.55); transition: background .2s; }
+.switch i:after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
 [aria-checked=true] i { background: #2f8fe0; }
 [aria-checked=true] i:after { transform: translateX(16px); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-footer { position: absolute; right: 68px; top: 14px; font-size: 13px; }
-#btnSettings { position: absolute; right: 22px; top: 15px; width: 44px; height: 44px; }
+footer { position: absolute; right: 66px; top: 10px; font-size: 13px; white-space: nowrap; }
+.icon { width: 44px; height: 44px; vertical-align: middle; border: 4px solid transparent; border-radius: 13px; background-clip: padding-box; } /* 누르는 영역은 44px, 칠하는 배경은 36px */
+.icon svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
+#btnSpin[aria-checked=true] { color: #fff; background-color: #2f7fc8; }
+#btnSettings { position: absolute; right: 22px; top: 10px; width: 44px; height: 44px; }
 #btnSettings svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
 #settings { right: 24px; top: 62px; width: 300px; padding: 8px 16px; }
 .set { display: flex; justify-content: space-between; align-items: center; min-height: 54px; }
@@ -70,9 +85,9 @@ footer { position: absolute; right: 68px; top: 14px; font-size: 13px; }
 #langs button.on { background: #22303a; color: #fff; }
 #home { font: inherit; font-size: 16px; color: inherit; height: 40px; max-width: 170px; padding: 0 8px; border: 1px solid #b9c3ca; border-radius: 8px; background: #fff; }
 .switch { height: 40px; padding: 0 2px; }
-#status { opacity: .72; margin-right: 6px; }
+#status { opacity: .72; vertical-align: middle; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-appearance: none; }
-footer button { padding: 13px 10px; font-weight: 600; }
+#btnPreview { padding: 13px 10px; font-weight: 600; vertical-align: middle; }
 
 #panel { right: 24px; top: 62px; }
 
@@ -87,17 +102,29 @@ footer button { padding: 13px 10px; font-weight: 600; }
 #error { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-size: 17px; padding: 0 40px; }
 
 @media (max-aspect-ratio: 999/1000) {
-  footer { top: auto; bottom: 8px; right: 22px; }
-  #panel { top: auto; bottom: 60px; }
-  #now { left: 2.25rem; top: 1.5rem; }
-  #cities { left: 2.25rem; }
-  #detail { position: absolute; left: 14.5rem; top: 0; margin-top: 3.25rem; }
-  #week { right: 2.25rem; top: 3.75rem; }
+  /* 현재 날씨 상자: 왼쪽에 기온, 오른쪽에 상세, 특보는 아래 한 줄 */
+  #card { display: flex; flex-wrap: wrap; align-items: center; width: calc(100vw - 17.5rem); padding: .5rem .75rem; }
+  #main { width: 12.5rem; }
+  #detail { margin: 0; flex: 1; min-width: 0; }
+  #detail div { margin-bottom: .3rem; }
+  #alert { width: 100%; margin-top: .25rem; }
+  #alert h2, #alert small { display: inline; margin-right: .375rem; }
+  #alert ul { display: inline; margin: 0; }
+  #alert li { display: inline-block; margin-right: .625rem; }
+  #week { top: 5rem; }
   #week li { height: 1.6875rem; line-height: 1.6875rem; }
-  #hours { bottom: 3.25rem; }
 }
 @media (max-aspect-ratio: 999/1000) and (max-width: 600px) { /* 폭이 좁으면 주간 예보를 아래에 가로로 */
-  #now { left: 1rem; top: .75rem; }
+  footer { right: 48px; top: 8px; }
+  .icon, #btnSettings { width: 40px; }
+  .icon { border-width: 4px 2px; }
+  #status { position: fixed; right: 1rem; bottom: 1rem; }
+  #btnPreview { position: fixed; left: .5rem; bottom: .25rem; }
+  #panel { top: auto; bottom: 60px; }
+  #now { left: .75rem; top: .75rem; }
+  #place { padding-left: .25rem; }
+  #card { width: calc(100vw - 1.5rem); margin-top: .5rem; }
+  #main { width: 9rem; }
   #cities { left: 8px; top: 4rem; }
   #cities b { width: 52px; font-size: 13px; }
   #cities p { width: 276px; }
@@ -110,9 +137,12 @@ footer button { padding: 13px 10px; font-weight: 600; }
   #temp { font-size: 3.5rem; }
   #emoji { font-size: 2.5rem; margin-left: .5rem; }
   #cond { font-size: 1.125rem; }
-  #detail { left: 12rem; font-size: .8125rem; }
-  #detail dt { width: 4.5rem; }
-  #hours { left: .75rem; right: .75rem; bottom: 9.75rem; }
+  #detail { font-size: .8125rem; }
+  #detail dt { width: 5.5rem; }
+  #detail svg { width: .9375rem; height: .9375rem; margin-right: .25rem; }
+  #alert { font-size: .8125rem; }
+  #alert small { font-size: .6875rem; }
+  #hours { left: .75rem; right: .75rem; bottom: 9.875rem; padding: .25rem .625rem; }
   #hours li { font-size: .8125rem; }
   #week { left: .75rem; right: .75rem; top: auto; bottom: 3.25rem; display: flex; justify-content: space-between; }
   #week li { height: auto; line-height: 1.35; text-align: center; font-size: .875rem; }
@@ -121,11 +151,12 @@ footer button { padding: 13px 10px; font-weight: 600; }
   #week svg { margin: 0; }
   #panel { right: 8px; left: 8px; }
   #settings { right: 8px; }
-  #btnSettings { right: 8px; }
+  #btnSettings { right: 8px; top: 8px; }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { /* 0.8배로 줄여도 세로가 모자란 창 */
-  #hours { display: none; } #now { top: .75rem; } #cities { top: 4rem; } #temp { font-size: 4rem; } #detail { margin-top: .5rem; }
-  #week { top: 4.5rem; } #week li { height: 2.125rem; line-height: 2.125rem; }
+  #hours { display: none; } #now { top: .75rem; } #cities { top: 4rem; } #temp { font-size: 4rem; } #detail { margin-top: .25rem; } #detail div { margin-bottom: .2rem; }
+  #card { margin-top: .375rem; padding-bottom: .375rem; } #alert { margin-top: .25rem; }
+  #week { top: 4.625rem; } #week li { height: 2.125rem; line-height: 2.125rem; }
 }
 .standalone #now, .standalone #cities, .standalone #week, .standalone #panel, .standalone #settings, .standalone #btnSettings, .standalone footer { margin-top: 20px; }
-@media (max-aspect-ratio: 999/1000) { .standalone footer, .standalone #panel { margin-top: 0; } }
+@media (max-aspect-ratio: 999/1000) and (max-width: 600px) { .standalone #panel { margin-top: 0; } }

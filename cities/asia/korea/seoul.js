@@ -194,7 +194,7 @@
   }
 
   C.define({
-    id: 'seoul', name: '서울', plate: 'SEOUL', continent: '아시아', country: '한국', lat: 37.5665, lon: 126.978, tz: 'Asia/Seoul', offset: 32400,
+    id: 'seoul', name: '서울', plate: 'SEOUL', base: '#6f5140', continent: '아시아', country: '한국', lat: 37.5665, lon: 126.978, tz: 'Asia/Seoul', offset: 32400,
     mean: [-2, 1, 6, 13, 18, 23, 25, 26, 22, 15, 8, 0],
     shore: function (x, z) { return Math.abs(z - riverZ(x)) - WIDE; }, hills: hills, keep: KEEP, margin: 0.93, townTop: -3.3, block: block, plant: plant,
     forest: { n: 190, skip: function (x, z) { return C.hyp(x - NAMSAN[0], z - NAMSAN[1]) < 0.42; } },

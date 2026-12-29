@@ -27,7 +27,7 @@
   }
 
   C.define({
-    id: 'newyork', name: '뉴욕', plate: 'NEW YORK', continent: '미주', country: '미국', lat: 40.7128, lon: -74.006, tz: 'America/New_York', offset: -18000,
+    id: 'newyork', name: '뉴욕', plate: 'NEW YORK', base: '#4a4f5a', continent: '미주', country: '미국', lat: 40.7128, lon: -74.006, tz: 'America/New_York', offset: -18000,
     mean: [1, 2, 6, 12, 17, 22, 25, 25, 21, 15, 9, 4], freeze: 0.55, flora: C.FLORA.west, margin: 0.36, flow: [0, 1], ground: '#c9c5bb', step: 0.76, open: 0.46, size: [1.5, 1.15, 1.5],
     shore: function (x, z) {
       var man = Math.min(x - west(z), east(z) - x), bk = x - (4.15 + 0.25 * Math.sin(z * 0.9)), nj = -5.05 - x + 0.2 * Math.sin(z * 1.3);

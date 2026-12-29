@@ -26,7 +26,7 @@
   }
 
   C.define({
-    id: 'melbourne', name: '멜버른', plate: 'MELBOURNE', continent: '오세아니아', country: '호주', south: true, lat: -37.8136, lon: 144.9631, tz: 'Australia/Melbourne', offset: 36000,
+    id: 'melbourne', name: '멜버른', plate: 'MELBOURNE', base: '#6d5a38', continent: '오세아니아', country: '호주', south: true, lat: -37.8136, lon: 144.9631, tz: 'Australia/Melbourne', offset: 36000,
     mean: [21, 21, 19, 16, 13, 11, 10, 11, 13, 15, 17, 19], margin: 0.55, freeze: 0, sand: '#ecd9ac', beach: 0.5, open: 0.5,
     flora: function (m) { return C.FLORA.mild((m + 5) % 12 + 1); }, // 계절이 반대
     shore: function (x, z) { return Math.min(Math.abs(z - riverZ(x)) - 0.5, bay(x, z) - 0.6); },

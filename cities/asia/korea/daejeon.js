@@ -5,7 +5,7 @@
   function riverZ(x) { return 1.9 + 0.4 * Math.sin(x * 0.5 - 0.5); }
 
   C.define({
-    id: 'daejeon', name: '대전', plate: 'DAEJEON', continent: '아시아', country: '한국', lat: 36.3504, lon: 127.3845, tz: 'Asia/Seoul', offset: 32400,
+    id: 'daejeon', name: '대전', plate: 'DAEJEON', base: '#4d5870', continent: '아시아', country: '한국', lat: 36.3504, lon: 127.3845, tz: 'Asia/Seoul', offset: 32400,
     mean: [-1, 2, 7, 13, 18, 23, 26, 26, 21, 15, 8, 1], margin: 0.65, townTop: -3.4,
     shore: function (x, z) { return Math.abs(z - riverZ(x)) - 0.85; },
     hills: function (x, z) { return C.peaks([[-5.2, -5, 1.5, 1.2], [-2.6, -5.6, 2.0, 1.2], [0.4, -5.4, 1.5, 1.2], [3.2, -5.5, 2.1, 1.1], [5.5, -4.8, 1.3, 0.9]], x, z) * (1 - K.smooth(-4.1, -3.1, z)); },

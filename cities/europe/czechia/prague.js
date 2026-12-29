@@ -39,7 +39,7 @@
   }
 
   C.define({
-    id: 'prague', name: '프라하', plate: 'PRAGUE', continent: '유럽', country: '체코', lat: 50.0755, lon: 14.4378, tz: 'Europe/Prague', offset: 3600,
+    id: 'prague', name: '프라하', plate: 'PRAGUE', base: '#7c4b37', continent: '유럽', country: '체코', lat: 50.0755, lon: 14.4378, tz: 'Europe/Prague', offset: 3600,
     mean: [0, 1, 5, 10, 14, 18, 20, 19, 15, 9, 4, 1], flora: C.FLORA.west, margin: 0.5, ground: '#d6cbb6', open: 0.42, flow: [0, -1],
     shore: function (x, z) { return Math.max(Math.abs(x - riverX(z)) - 0.92, C.hyp((x - riverX(3.9)) / 0.32, (z - 3.9) / 0.85) < 1 ? 0.35 * (1 - C.hyp((x - riverX(3.9)) / 0.32, (z - 3.9) / 0.85)) : -9); },
     hills: function (x, z) { var a = (x - CX) / 1.7, b = (z - CZ) / 1.15, r = C.hyp(a, b); return 0.95 * Kit.smooth(1.35, 0.72, r) + 1.0 * C.bump(x, z, -5.4, 1.2, 1.0); },

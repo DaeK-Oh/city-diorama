@@ -31,7 +31,7 @@
   }
 
   C.define({
-    id: 'budapest', name: '부다페스트', plate: 'BUDAPEST', continent: '유럽', country: '헝가리', lat: 47.4979, lon: 19.0402, tz: 'Europe/Budapest', offset: 3600,
+    id: 'budapest', name: '부다페스트', plate: 'BUDAPEST', base: '#6a553a', continent: '유럽', country: '헝가리', lat: 47.4979, lon: 19.0402, tz: 'Europe/Budapest', offset: 3600,
     mean: [1, 3, 7, 13, 17, 21, 23, 22, 17, 12, 6, 2], flora: C.FLORA.west, margin: 0.55, ground: '#d8cdb8', open: 0.46, flow: [0, 1],
     shore: function (x, z) { return Math.abs(x - riverX(z)) - 1.2; },
     hills: function (x, z) {

@@ -19,7 +19,7 @@
   }
 
   C.define({
-    id: 'chuncheon', name: '춘천', plate: 'CHUNCHEON', continent: '아시아', country: '한국', lat: 37.8813, lon: 127.7298, tz: 'Asia/Seoul', offset: 32400,
+    id: 'chuncheon', name: '춘천', plate: 'CHUNCHEON', base: '#3f6257', continent: '아시아', country: '한국', lat: 37.8813, lon: 127.7298, tz: 'Asia/Seoul', offset: 32400,
     mean: [-4, -1, 5, 12, 18, 23, 25, 26, 20, 13, 6, -2], margin: 0.55, townTop: -3, flow: [0, 1], freeze: 0.9,
     shore: function (x, z) { return Math.max(Math.abs(x - midX(z)) - half(z), isle(x, z, LX, LZ, 1.35, 1.1), isle(x, z, NX, NZ, 1.25, 0.95)); },
     hills: function (x, z) {

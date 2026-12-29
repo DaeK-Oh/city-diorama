@@ -7,7 +7,7 @@
   function canal(x, z, c) { return x > LX ? Math.abs(z - c) - 0.3 : 9; }
 
   C.define({
-    id: 'sokcho', name: '속초', plate: 'SOKCHO', continent: '아시아', country: '한국', lat: 38.2070, lon: 128.5918, tz: 'Asia/Seoul', offset: 32400,
+    id: 'sokcho', name: '속초', plate: 'SOKCHO', base: '#46566a', continent: '아시아', country: '한국', lat: 38.2070, lon: 128.5918, tz: 'Asia/Seoul', offset: 32400,
     mean: [0, 1, 5, 11, 16, 20, 24, 24, 20, 15, 8, 2], freeze: 0.3, sand: '#ead9ad', beach: 0.4, margin: 0.55, townTop: -2.4,
     shore: function (x, z) { return Math.max(Math.min(coast(z) - x, lake(x, z), canal(x, z, 1.75), canal(x, z, 3.45)), C.islet(x, z, 4.6, -0.9, 0.55), C.islet(x, z, 5.1, 3.6, 0.4)); },
     hills: function (x, z) {

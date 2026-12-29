@@ -25,7 +25,7 @@
   }
 
   C.define({
-    id: 'goseong', name: '경남 고성', plate: 'GOSEONG', continent: '아시아', country: '한국', lat: 34.9730, lon: 128.3223, tz: 'Asia/Seoul', offset: 32400,
+    id: 'goseong', name: '경남 고성', plate: 'GOSEONG', base: '#5d5b3e', continent: '아시아', country: '한국', lat: 34.9730, lon: 128.3223, tz: 'Asia/Seoul', offset: 32400,
     mean: [2, 4, 8, 13, 18, 22, 25, 26, 22, 17, 10, 4], freeze: 0, ground: 'grass', sand: '#a39a89', beach: 0.28, margin: 0.8, townTop: -3.2, open: 0.7,
     shore: function (x, z) { return Math.max(coast(x) - z, C.islet(x, z, -4.7, 4.7, 0.6), C.islet(x, z, -1.3, 5.3, 0.4)); },
     hills: function (x, z) {

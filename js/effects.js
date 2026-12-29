@@ -73,28 +73,96 @@
   }
 
   /* 구름: 바람 방향으로 천천히 흐르고 큐브 벽에 닿으면 작아졌다 반대편에서 다시 생긴다 */
-  function Clouds() {
-    var ball = new T.IcosahedronBufferGeometry(1, 2), i, j, k;
-    this.group = new T.Group(); this.items = [];
-    this.material = new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#8a94a0' });
-    for (i = 0; i < 13; i++) {
-      var P = [], N = [], n = 5 + Math.floor(rand() * 3);
-      for (k = 0; k < n; k++) {
-        var u = k / (n - 1) * 2 - 1, r = (0.3 + 0.3 * (1 - u * u)) * (0.85 + rand() * 0.3), g = ball.clone();
-        g.scale(r, r * 0.8, r); g.translate(u * 0.95, r * 0.55, (rand() - 0.5) * 0.45);
-        var gp = g.attributes.position, gn = g.attributes.normal;
-        for (j = 0; j < gp.count; j++) { P.push(gp.getX(j), Math.max(gp.getY(j), 0.02), gp.getZ(j)); N.push(gn.getX(j), gn.getY(j), gn.getZ(j)); }
+  // 여러 도형을 정점 색과 함께 하나로 모은다. paint(정점 위치) -> 색, bend(위치, 법선)로 모양을 다듬는다
+  function Merge() { this.p = []; this.n = []; this.c = []; }
+  Merge.prototype.add = function (g, color, bend) {
+    g = g.index ? g.toNonIndexed() : g;
+    var P = g.attributes.position, N = g.attributes.normal, p = new T.Vector3(), n = new T.Vector3(), c = new T.Color(color), j;
+    for (j = 0; j < P.count; j++) {
+      p.fromBufferAttribute(P, j); n.fromBufferAttribute(N, j);
+      if (bend) bend(p, n, c);
+      this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.c.push(c.r, c.g, c.b);
+    }
+  };
+  Merge.prototype.geometry = function () {
+    var G = new T.BufferGeometry();
+    G.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); G.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+    return G;
+  };
+
+  // 뭉게구름: 큰 덩어리 셋 위에 작은 덩어리를 얹고, 법선을 구름 전체 기준으로 눌러 덩어리 사이 주름을 없앤다
+  function puffCloud() {
+    var M = new Merge(), big = new T.IcosahedronBufferGeometry(1, 2), small = new T.IcosahedronBufferGeometry(1, 1), side = rand() < 0.5 ? -1 : 1, k;
+    var white = new T.Color('#ffffff'), shade = new T.Color('#7389a6'), out = new T.Vector3();
+    function lump(g, x, y, z, r) {
+      g = g.clone(); g.scale(r, r * 0.88, r); g.translate(x * side, y, z);
+      M.add(g, '#ffffff', function (p, n, c) {
+        if (p.y < 0.1) p.y = 0.1 + (p.y - 0.1) * 0.15; // 밑은 평평하게
+        out.set(p.x * 0.6, p.y + 0.25, p.z).normalize(); n.lerp(out, 0.6).normalize();
+        c.copy(shade).lerp(white, Kit.smooth(0, 0.75, p.y));
+      });
+    }
+    lump(big, 0.08, 0.42, 0, 0.56 + rand() * 0.08); lump(big, -0.58, 0.24, 0.08, 0.36 + rand() * 0.08); lump(big, 0.68, 0.26, -0.06, 0.38 + rand() * 0.08);
+    lump(small, -0.98, 0.13, 0, 0.2); lump(small, 1.08, 0.13, 0.05, 0.2);
+    lump(small, -0.3, 0.6, -0.1, 0.3); lump(small, 0.42, 0.58, 0.12, 0.26);
+    for (k = 0; k < 3; k++) lump(small, -0.5 + k * 0.5 + rand() * 0.2, 0.18, (k % 2 ? -1 : 1) * (0.34 + rand() * 0.1), 0.26 + rand() * 0.08);
+    return M.geometry();
+  }
+
+  // 서운(瑞雲): 전통 그림의 소용돌이 구름. 납작한 판이라 항상 카메라 쪽으로 돌려 세운다
+  // 머리 [x, y, 반지름, 감기는 방향], 꼬리 [왼쪽 끝, 오른쪽 끝, y, 두께]
+  var SCROLLS = [
+    { head: [[-0.42, 0.3, 0.33, 1], [0.16, 0.47, 0.43, 1], [0.68, 0.25, 0.27, -1]], tail: [[-1.05, 1.0, 0.03, 0.2], [-0.5, 1.45, -0.15, 0.15], [-1.4, -0.3, 0.2, 0.13]] },
+    { head: [[-0.2, 0.36, 0.38, -1], [0.4, 0.27, 0.29, -1]], tail: [[-0.85, 0.85, 0.02, 0.2], [-1.4, 0.25, -0.15, 0.14], [0.3, 1.3, 0.16, 0.13]] },
+    { head: [[-0.72, 0.2, 0.25, 1], [-0.24, 0.42, 0.37, 1], [0.32, 0.36, 0.35, -1], [0.78, 0.18, 0.23, -1]], tail: [[-1.1, 1.15, 0.0, 0.19], [-1.5, 0.1, -0.16, 0.14], [0.35, 1.5, -0.17, 0.12]] }
+  ];
+  function scrollCloud(i) {
+    var M = new Merge(), d = SCROLLS[i % 3], flip = i % 2 ? -1 : 1, LINE = '#2c6288', TAIL = ['#ffffff', '#a9c8da', '#8fb5cb'];
+    // 양 끝이 둥근 판. x0 = x1이면 원판
+    function plate(x0, x1, y, r, z, color) {
+      var h = new T.Shape(), b = 0.03; r -= b;
+      h.absarc(x1, y, r, -Math.PI / 2, Math.PI / 2, false); h.absarc(x0, y, r, Math.PI / 2, Math.PI * 1.5, false);
+      var g = new T.ExtrudeBufferGeometry(h, { depth: 0.1, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 1, curveSegments: 9 });
+      g.translate(0, 0, z); M.add(g, color);
+    }
+    // 가장자리에서 가운데로 말려 들어가는 선
+    function curl(x, y, r, dir, z) {
+      var n = 44, P = [], N = [], k, a = [];
+      for (k = 0; k <= n; k++) {
+        var t = k / n, th = Math.PI * (-0.42 + 3.5 * t), q = r * (0.8 - 0.66 * t), w = r * 0.05 * Math.min(1, t * 8 + 0.2), c = Math.cos(th) * dir, s = Math.sin(th);
+        a.push([[x + c * (q - w), y + s * (q - w), z], [x + c * (q + w), y + s * (q + w), z]]);
       }
-      var G = new T.BufferGeometry();
-      G.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-      G.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
-      var m = new T.Mesh(G, this.material);
+      for (k = 0; k < n; k++) {
+        var o = a[k], e = a[k + 1];
+        (dir > 0 ? [o[0], o[1], e[1], o[0], e[1], e[0]] : [o[0], e[1], o[1], o[0], e[0], e[1]]).forEach(function (v) { P.push(v[0], v[1], v[2]); N.push(0, 0, 1); });
+      }
+      var g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); M.add(g, LINE);
+    }
+    d.tail.forEach(function (b, k) {
+      var x0 = Math.min(b[0] * flip, b[1] * flip) + b[3] / 2, x1 = Math.max(b[0] * flip, b[1] * flip) - b[3] / 2;
+      plate(x0, x1, b[2], b[3] / 2 + 0.02, 0.1 - k * 0.05, TAIL[k]);
+    });
+    d.head.forEach(function (b, k) { var z = -0.12 + (k % 2) * 0.05; plate(b[0] * flip, b[0] * flip, b[1], b[2], z, k % 2 ? '#ffffff' : '#d3e3ec'); curl(b[0] * flip, b[1], b[2], b[3] * flip, z + 0.134); });
+    return M.geometry();
+  }
+
+  function Clouds() {
+    this.group = new T.Group(); this.items = []; this.east = false;
+    this.material = new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#8a94a0', vertexColors: true });
+    for (var i = 0; i < 13; i++) {
+      var puff = puffCloud(), m = new T.Mesh(puff, this.material);
       m.position.set(((i * 0.7549 + 0.3) % 1 - 0.5) * 9.5, 5.5 + (i % 4) * 0.42, ((i * 0.5698 + 0.15) % 1 - 0.5) * 9);
-      m.userData = { size: 0.85 + rand() * 0.45, show: 0, speed: 0.8 + rand() * 0.4 };
+      m.userData = { size: 0.85 + rand() * 0.45, show: 0, speed: 0.8 + rand() * 0.4, puff: puff, scroll: scrollCloud(i) };
       this.group.add(m); this.items.push(m);
     }
   }
-  Clouds.prototype.update = function (dt, amount, wx, wz) {
+  // east: 한국 도시의 전통 구름
+  Clouds.prototype.setStyle = function (east) {
+    this.east = east;
+    this.items.forEach(function (m) { m.geometry = east ? m.userData.scroll : m.userData.puff; m.rotation.y = 0; });
+  };
+  Clouds.prototype.update = function (dt, amount, wx, wz, yaw) {
     var L = 4.75, n = amount * this.items.length;
     for (var i = 0; i < this.items.length; i++) {
       var m = this.items[i], d = m.userData, p = m.position;
@@ -102,7 +170,7 @@
       p.x += wx * d.speed * dt; p.z += wz * d.speed * dt;
       if (p.x > L) p.x = -L; if (p.x < -L) p.x = L; if (p.z > L) p.z = -L; if (p.z < -L) p.z = L;
       var edge = Math.min(L - Math.abs(p.x), L - Math.abs(p.z)), s = d.size * d.show * (0.02 + 0.98 * Kit.smooth(0, 1.3, edge));
-      m.visible = s > 0.03; m.scale.set(s * (1 + 0.35 * amount), s, s * (1 + 0.35 * amount));
+      m.visible = s > 0.03; if (this.east) m.rotation.y = yaw; m.scale.set(s * (1 + 0.35 * amount), s, s * (1 + 0.35 * amount));
     }
   };
 
@@ -231,28 +299,67 @@
     var mesh = new T.Mesh(g, m); mesh.renderOrder = 9; return mesh;
   }
 
+  /* 갈매기. list: [중심 x, 중심 z, 가로 반지름, 세로 반지름, 높이, 속도(rad/s, 음수는 반대 방향), 크기] */
+  function gulls(list) {
+    var P = [], A = [], F = [], G = [], W = '#ffffff', N = '#a9b4bf', K = '#3a4048', O = '#f0a63a', col = new T.Color();
+    // 머리는 +z. x는 날개 끝까지의 거리로도 쓴다
+    var tris = [];
+    function tri(a, b, c, color) { tris.push([a, b, c, color]); }
+    [-1, 1].forEach(function (s) {
+      tri([0, 0.03, 0.3], [s * 0.07, 0, 0.05], [0, 0.07, 0], W); tri([0, 0.03, 0.3], [s * 0.07, 0, 0.05], [0, -0.06, 0], W);
+      tri([s * 0.07, 0, 0.05], [0, 0.07, 0], [0, 0.02, -0.3], W); tri([s * 0.07, 0, 0.05], [0, -0.06, 0], [0, 0.02, -0.3], W);
+      tri([0, 0.02, -0.2], [s * 0.09, 0.02, -0.4], [0, 0.02, -0.38], W);
+      tri([s * 0.03, 0.03, 0.14], [s * 0.42, 0.03, 0.16], [s * 0.03, 0.03, -0.1], N); tri([s * 0.42, 0.03, 0.16], [s * 0.4, 0.03, -0.03], [s * 0.03, 0.03, -0.1], N);
+      tri([s * 0.42, 0.03, 0.16], [s * 0.68, 0.03, 0.04], [s * 0.4, 0.03, -0.03], N); tri([s * 0.68, 0.03, 0.04], [s * 0.86, 0.03, -0.12], [s * 0.6, 0.03, 0], K);
+      tri([0, 0.04, 0.29], [s * 0.025, 0.02, 0.29], [0, 0.01, 0.39], O);
+    });
+    list.forEach(function (b, i) {
+      tris.forEach(function (t) {
+        col.set(t[3]);
+        for (var k = 0; k < 3; k++) { P.push(t[k][0] * b[6], t[k][1] * b[6], t[k][2] * b[6]); A.push(b[0], b[1], b[2], b[3]); F.push(b[4], b[5], i * 2.4, b[6]); G.push(col.r, col.g, col.b); }
+      });
+    });
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aPath', new T.Float32BufferAttribute(A, 4));
+    g.setAttribute('aFly', new T.Float32BufferAttribute(F, 4)); g.setAttribute('aCol', new T.Float32BufferAttribute(G, 3));
+    var o = new T.Mesh(g, shader(
+      'attribute vec4 aPath, aFly; attribute vec3 aCol; uniform float uTime; varying vec3 vC; void main(){ vC = aCol; vec3 p = position; float t = uTime + aFly.z*3., a = aFly.z + uTime*aFly.y, d = sign(aFly.y);' +
+      ' float r = abs(p.x), beat = mix(.12, .55, smoothstep(-.2, .5, sin(t*.6)));' + // 날갯짓과 활공을 번갈아 한다
+      ' p.y += r*(.16 + beat*sin(t*6.)) - .35*max(0., r - .4*aFly.w)*(.5 + beat);' +
+      ' p.y += p.x*d*.3;' + // 도는 쪽으로 기울인다
+      ' vec2 f = normalize(vec2(-sin(a)*aPath.z, cos(a)*aPath.w)*d);' +
+      ' vec3 w = vec3(aPath.x + cos(a)*aPath.z + p.x*f.y + p.z*f.x, aFly.x + sin(t*.5)*.14 + p.y, aPath.y + sin(a)*aPath.w - p.x*f.x + p.z*f.y);' +
+      ' gl_Position = projectionMatrix*modelViewMatrix*vec4(w,1.); }',
+      'varying vec3 vC; uniform float uLight; void main(){ gl_FragColor = vec4(vC*mix(.35, 1., uLight), 1.); }',
+      { uTime: U.uTime, uLight: U.uLight }, { side: T.DoubleSide }));
+    o.frustumCulled = false; return o;
+  }
+
   /* 유리 테두리와 받침대 */
   function showcase() {
     var B = new Kit.Builder(), g = new T.Group();
     g.add(glassFrame());
-    B.box(0, FLOOR - 0.62, 0, 2 * S + 0.7, 0.65, 2 * S + 0.7, '#6f5140');
-    B.box(0, FLOOR - 0.7, 0, 2 * S + 0.95, 0.12, 2 * S + 0.95, '#5c4234');
-    g.add(new T.Mesh(B.geometry(), new T.MeshLambertMaterial({ vertexColors: true })));
-    var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1024; c.height = 64;
-    var label = new T.Mesh(new T.PlaneBufferGeometry(9.2, 0.575), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true }));
-    label.position.set(0, FLOOR - 0.29, S + 0.36); g.add(label); g.label = label;
-    g.setPlate = function (plate) {
-      x.clearRect(0, 0, 1024, 64);
-      x.fillStyle = '#d9b978'; x.font = '600 40px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText(plate.split('').join('\u2009\u2009'), 512, 34);
+    B.box(0, FLOOR - 0.87, 0, 2 * S + 0.7, 0.9, 2 * S + 0.7, '#ffffff');
+    B.box(0, FLOOR - 0.95, 0, 2 * S + 0.95, 0.12, 2 * S + 0.95, '#d6d2d0');
+    var base = new T.Mesh(B.geometry(), new T.MeshLambertMaterial({ vertexColors: true })); g.add(base); // 색은 도시별 base를 곱한다
+    var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 2048; c.height = 128;
+    var label = new T.Mesh(new T.PlaneBufferGeometry(12, 0.75), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true }));
+    label.position.set(0, FLOOR - 0.4, S + 0.36); g.add(label); g.label = label;
+    label.material.map.anisotropy = 4; // 비스듬히 봐도 덜 흐려진다
+    g.setPlate = function (plate, color) {
+      base.material.color.set(color || '#6f5140');
+      x.clearRect(0, 0, 2048, 128);
+      x.font = '700 112px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = '#fff6df'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 8; x.shadowOffsetY = 4;
+      x.fillText(plate.split('').join('\u2009\u2009'), 1024, 68, 2000);
       label.material.map.needsUpdate = true;
     };
     var sh = new T.Mesh(new T.PlaneBufferGeometry(20, 20), new T.MeshBasicMaterial({
       map: radial([[0, 'rgba(20,24,34,.4)'], [0.5, 'rgba(20,24,34,.26)'], [1, 'rgba(20,24,34,0)']], 128), transparent: true, depthWrite: false }));
-    sh.rotation.x = -Math.PI / 2; sh.position.y = FLOOR - 0.72; sh.renderOrder = -4; g.add(sh);
+    sh.rotation.x = -Math.PI / 2; sh.position.y = FLOOR - 0.97; sh.renderOrder = -4; g.add(sh);
     return g;
   }
 
   window.Effects = { waterMaterial: waterMaterial, backdrop: backdrop, orb: orb, Clouds: Clouds, rain: rain, flakes: flakes,
-    windLines: windLines, fog: fog, Lightning: Lightning, showcase: showcase };
+    windLines: windLines, fog: fog, gulls: gulls, Lightning: Lightning, showcase: showcase };
 })();

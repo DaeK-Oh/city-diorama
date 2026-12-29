@@ -9,23 +9,26 @@
 <meta name="apple-mobile-web-app-title" content="날씨 디오라마">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=20261229b">
+<link rel="stylesheet" href="css/style.css?v=20261229g">
 </head>
 <body>
 <canvas id="stage"></canvas>
 
 <section id="now">
   <div id="place"><button id="btnCity" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="cities"><span id="city">서울</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg><small id="cityEn"></small></button><span id="clock"></span></div>
-  <div id="reading"><span id="temp">–</span><span id="emoji" aria-hidden="true"></span></div>
-  <div id="cond">날씨를 불러오는 중</div>
+  <div id="card">
+  <div id="main"><div id="reading"><span id="temp">–</span><span id="emoji" aria-hidden="true"></span></div>
+  <div id="cond">날씨를 불러오는 중</div></div>
   <dl id="detail">
-    <div><dt data-t="최고 / 최저">최고 / 최저</dt><dd id="hilo">–</dd></div>
-    <div><dt data-t="체감">체감</dt><dd id="feels">–</dd></div>
-    <div><dt data-t="바람">바람</dt><dd id="wind">–</dd></div>
-    <div><dt data-t="습도">습도</dt><dd id="humid">–</dd></div>
-    <div><dt data-t="미세먼지">미세먼지</dt><dd id="pm10">–</dd></div>
-    <div><dt data-t="초미세먼지">초미세먼지</dt><dd id="pm25">–</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.600V5.500a2.500 2.500 0 0 1 5 0v8.100a4.300 4.300 0 1 1-5 0z"/><path d="M11.500 9v8M17.500 5h3M17.500 9h3"/></svg><span data-t="최고 / 최저">최고 / 최저</span></dt><dd id="hilo">–</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="3"/><path d="M3.500 20.500v-3.500a5.500 5.500 0 0 1 11 0v3.500M18 4c-1.500 1.700 1.500 3.300 0 5s1.500 3.300 0 5"/></svg><span data-t="체감">체감</span></dt><dd id="feels">–</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a2.700 2.700 0 1 0-2.600-3.500M3 13h15.500a2.700 2.700 0 1 1-2.600 3.500M3 17h7.500a2.100 2.100 0 1 1-2 2.800"/></svg><span data-t="바람">바람</span></dt><dd id="wind">–</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500c3.500 4.200 5.700 7.200 5.700 10.300a5.700 5.700 0 0 1-11.400 0C6.300 10.700 8.500 7.700 12 3.500zM9.300 14.200a2.800 2.800 0 0 0 2.700 2.700"/></svg><span data-t="습도">습도</span></dt><dd id="humid">–</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.500" cy="8" r="3"/><circle cx="16.500" cy="7" r="2"/><circle cx="15.500" cy="15.500" r="3.300"/><circle cx="7" cy="16.500" r="1.800"/></svg><span data-t="미세먼지">미세먼지</span></dt><dd id="pm10">–</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.100"/><circle cx="12" cy="5" r="1.100"/><circle cx="18" cy="7" r="1.100"/><circle cx="8.5" cy="11" r="1.100"/><circle cx="14.5" cy="11" r="1.100"/><circle cx="19" cy="13.5" r="1.100"/><circle cx="5" cy="16" r="1.100"/><circle cx="11" cy="17" r="1.100"/><circle cx="16.5" cy="18.5" r="1.100"/></svg><span data-t="초미세먼지">초미세먼지</span></dt><dd id="pm25">–</dd></div>
   </dl>
+  <div id="alert"><h2 data-t="기상특보">기상특보</h2><small data-t="예보로 추정 · 공식 발표 아님">예보로 추정 · 공식 발표 아님</small><ul id="alerts"></ul></div>
+  </div>
 </section>
 
 <div id="cities" class="sheet" role="listbox" aria-label="도시 선택" data-ta="도시 선택" hidden></div>
@@ -33,12 +36,11 @@
 <ol id="hours"></ol>
 <ol id="week" aria-label="주간 예보" data-ta="주간 예보"></ol>
 
-<button id="btnSpin" type="button" role="switch" aria-checked="false"><span data-t="자동 회전">자동 회전</span><i></i></button>
-
 <footer>
+  <button id="btnPreview" type="button" data-t="미리보기" hidden>미리보기</button>
   <span id="status"></span>
-  <button id="btnPreview" type="button" data-t="미리보기">미리보기</button>
-  <button id="btnRefresh" type="button" data-t="새로고침">새로고침</button>
+  <button id="btnRefresh" class="icon" type="button" aria-label="새로고침" data-ta="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.4M20 4.4v5h-5"/></svg></button>
+  <button id="btnSpin" class="icon" type="button" role="switch" aria-checked="false" aria-label="자동 회전" data-ta="자동 회전"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l5 2.8v5.6l-5 2.8-5-2.8V5.3zM7 5.3l5 2.8 5-2.8M12 8.1v5.6"/><path d="M4.2 12.6C2.9 13.400 2.200 14.300 2.200 15.200c0 2.500 4.200 4.500 9.600 4.500h1.700M21 12.600c.6.700.9 1.500.9 2.300 0 1.500-1.500 2.800-3.900 3.700M11.200 17.200l2.600 2.500-2.600 2.500"/></svg></button>
 </footer>
 
 <button id="btnSettings" type="button" aria-label="설정" data-ta="설정" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z"/><circle cx="12" cy="12" r="2.9"/></svg></button>
@@ -64,54 +66,54 @@
 
 <div id="error" hidden></div>
 
-<script src="js/vendor/three.min.js?v=20261229b"></script>
-<script src="js/weather.js?v=20261229b"></script>
-<script src="js/kit.js?v=20261229b"></script>
-<script src="js/effects.js?v=20261229b"></script>
-<script src="js/scene.js?v=20261229b"></script>
-<script src="js/props.js?v=20261229b"></script>
+<script src="js/vendor/three.min.js?v=20261229g"></script>
+<script src="js/weather.js?v=20261229g"></script>
+<script src="js/kit.js?v=20261229g"></script>
+<script src="js/effects.js?v=20261229g"></script>
+<script src="js/scene.js?v=20261229g"></script>
+<script src="js/props.js?v=20261229g"></script>
 <!-- 도시: cities/대륙/국가/도시.js. 도시 목록은 이 순서대로 표시된다 -->
 <!-- 아시아 · 한국 -->
-<script src="cities/asia/korea/seoul.js?v=20261229b"></script>
-<script src="cities/asia/korea/busan.js?v=20261229b"></script>
-<script src="cities/asia/korea/daegu.js?v=20261229b"></script>
-<script src="cities/asia/korea/daejeon.js?v=20261229b"></script>
-<script src="cities/asia/korea/gwangju.js?v=20261229b"></script>
-<script src="cities/asia/korea/jeonju.js?v=20261229b"></script>
-<script src="cities/asia/korea/bucheon.js?v=20261229b"></script>
-<script src="cities/asia/korea/ansan.js?v=20261229b"></script>
-<script src="cities/asia/korea/dangjin.js?v=20261229b"></script>
-<script src="cities/asia/korea/chuncheon.js?v=20261229b"></script>
-<script src="cities/asia/korea/sokcho.js?v=20261229b"></script>
-<script src="cities/asia/korea/yangyang.js?v=20261229b"></script>
-<script src="cities/asia/korea/taebaek.js?v=20261229b"></script>
-<script src="cities/asia/korea/goseong.js?v=20261229b"></script>
-<script src="cities/asia/korea/namhae.js?v=20261229b"></script>
-<script src="cities/asia/korea/jeju.js?v=20261229b"></script>
-<script src="cities/asia/korea/ulleung.js?v=20261229b"></script>
-<script src="cities/asia/korea/dokdo.js?v=20261229b"></script>
+<script src="cities/asia/korea/seoul.js?v=20261229g"></script>
+<script src="cities/asia/korea/busan.js?v=20261229g"></script>
+<script src="cities/asia/korea/daegu.js?v=20261229g"></script>
+<script src="cities/asia/korea/daejeon.js?v=20261229g"></script>
+<script src="cities/asia/korea/gwangju.js?v=20261229g"></script>
+<script src="cities/asia/korea/jeonju.js?v=20261229g"></script>
+<script src="cities/asia/korea/bucheon.js?v=20261229g"></script>
+<script src="cities/asia/korea/ansan.js?v=20261229g"></script>
+<script src="cities/asia/korea/dangjin.js?v=20261229g"></script>
+<script src="cities/asia/korea/chuncheon.js?v=20261229g"></script>
+<script src="cities/asia/korea/sokcho.js?v=20261229g"></script>
+<script src="cities/asia/korea/yangyang.js?v=20261229g"></script>
+<script src="cities/asia/korea/taebaek.js?v=20261229g"></script>
+<script src="cities/asia/korea/goseong.js?v=20261229g"></script>
+<script src="cities/asia/korea/namhae.js?v=20261229g"></script>
+<script src="cities/asia/korea/jeju.js?v=20261229g"></script>
+<script src="cities/asia/korea/ulleung.js?v=20261229g"></script>
+<script src="cities/asia/korea/dokdo.js?v=20261229g"></script>
 <!-- 아시아 · 일본 -->
-<script src="cities/asia/japan/tokyo.js?v=20261229b"></script>
-<script src="cities/asia/japan/osaka.js?v=20261229b"></script>
+<script src="cities/asia/japan/tokyo.js?v=20261229g"></script>
+<script src="cities/asia/japan/osaka.js?v=20261229g"></script>
 <!-- 미주 · 미국 -->
-<script src="cities/americas/usa/newyork.js?v=20261229b"></script>
-<script src="cities/americas/usa/losangeles.js?v=20261229b"></script>
-<script src="cities/americas/usa/sanfrancisco.js?v=20261229b"></script>
+<script src="cities/americas/usa/newyork.js?v=20261229g"></script>
+<script src="cities/americas/usa/losangeles.js?v=20261229g"></script>
+<script src="cities/americas/usa/sanfrancisco.js?v=20261229g"></script>
 <!-- 유럽 · 영국 -->
-<script src="cities/europe/uk/london.js?v=20261229b"></script>
+<script src="cities/europe/uk/london.js?v=20261229g"></script>
 <!-- 유럽 · 프랑스 -->
-<script src="cities/europe/france/paris.js?v=20261229b"></script>
-<script src="cities/europe/france/nice.js?v=20261229b"></script>
+<script src="cities/europe/france/paris.js?v=20261229g"></script>
+<script src="cities/europe/france/nice.js?v=20261229g"></script>
 <!-- 유럽 · 체코 -->
-<script src="cities/europe/czechia/prague.js?v=20261229b"></script>
+<script src="cities/europe/czechia/prague.js?v=20261229g"></script>
 <!-- 유럽 · 헝가리 -->
-<script src="cities/europe/hungary/budapest.js?v=20261229b"></script>
+<script src="cities/europe/hungary/budapest.js?v=20261229g"></script>
 <!-- 유럽 · 스위스 -->
-<script src="cities/europe/switzerland/grindelwald.js?v=20261229b"></script>
+<script src="cities/europe/switzerland/grindelwald.js?v=20261229g"></script>
 <!-- 오세아니아 · 호주 -->
-<script src="cities/oceania/australia/melbourne.js?v=20261229b"></script>
+<script src="cities/oceania/australia/melbourne.js?v=20261229g"></script>
 <!-- 오세아니아 · 피지 -->
-<script src="cities/oceania/fiji/nadi.js?v=20261229b"></script>
-<script src="js/main.js?v=20261229b"></script>
+<script src="cities/oceania/fiji/nadi.js?v=20261229g"></script>
+<script src="js/main.js?v=20261229g"></script>
 </body>
 </html>

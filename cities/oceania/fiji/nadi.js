@@ -27,7 +27,7 @@
   }
 
   C.define({
-    id: 'nadi', name: '나디', plate: 'NADI', continent: '오세아니아', country: '피지', south: true, lat: -17.7765, lon: 177.4356, tz: 'Pacific/Fiji', offset: 43200,
+    id: 'nadi', name: '나디', plate: 'NADI', base: '#2f6462', continent: '오세아니아', country: '피지', south: true, lat: -17.7765, lon: 177.4356, tz: 'Pacific/Fiji', offset: 43200,
     mean: [27, 27, 27, 26, 25, 24, 23, 23, 24, 25, 26, 27], flora: function () { return FLORA; }, freeze: 0, ground: 'grass', sand: '#f6e6bd', beach: 0.6, margin: 1.1, water: '#3fd3c9', open: 0.72, townTop: -3,
     shore: function (x, z) { return Math.max(coast(x) - z, 1.05 - C.hyp((x - IX) / 1.15, z - IZ) + 0.1 * Math.sin(x * 4), C.islet(x, z, -4.6, 4.4, 0.8), C.islet(x, z, -0.7, 5.2, 0.45)); },
     hills: function (x, z) { return C.peaks([[-5.2, -5.3, 1.5, 1.1], [-3.3, -5.2, 2.2, 0.8], [-1.6, -5.5, 1.5, 1.0], [0.3, -5.3, 2.4, 1.0], [2.4, -5.6, 1.7, 1.1], [4.8, -5.4, 2.0, 1.0]], x, z) + 1.0 * C.bump(x, z, IX + 0.25, IZ - 0.1, 0.45) + 0.75 * C.bump(x, z, -4.7, 4.3, 0.36) + 0.12 * C.bump(x, z, -0.7, 5.2, 0.4); },

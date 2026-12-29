@@ -20,7 +20,7 @@
   }
 
   C.define({
-    id: 'dangjin', name: '당진', plate: 'DANGJIN', continent: '아시아', country: '한국', lat: 36.8897, lon: 126.6457, tz: 'Asia/Seoul', offset: 32400,
+    id: 'dangjin', name: '당진', plate: 'DANGJIN', base: '#665446', continent: '아시아', country: '한국', lat: 36.8897, lon: 126.6457, tz: 'Asia/Seoul', offset: 32400,
     mean: [-2, 0, 5, 11, 17, 22, 25, 26, 21, 14, 7, 0], freeze: 0.3, margin: 0.75, beach: 0.3, sand: '#a99d8a', open: 0.6, townTop: -1.2,
     shore: function (x, z) { return Math.max(coast(x) - z, C.islet(x, z, 4.9, 2.6, 0.55)); },
     hills: function (x, z) { return C.peaks([[-5.3, -5.3, 1.1, 1.1], [-3.2, -5.6, 0.9, 1.0]], x, z) + 0.4 * C.bump(x, z, HX, HZ, 1.15) + 0.35 * C.bump(x, z, 4.9, 2.6, 0.4); },

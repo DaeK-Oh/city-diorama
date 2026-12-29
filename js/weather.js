@@ -29,6 +29,26 @@
     });
   }
 
+  /* 기상청 특보 발표 기준을 앞으로 24시간 예보에 적용한 추정. 공식 특보가 아니다.
+     기준이 여러 지점의 실측이나 해상 관측에 달린 건조, 풍랑, 태풍, 황사는 다루지 않는다.
+     반환: [{ type, level: 1 주의보 | 2 경보, time: 기준에 처음 닿는 예보 시각(ISO), 없으면 하루 단위 }] */
+  function alerts(j, i0) {
+    var h = j.hourly, d = j.daily, end = Math.min(i0 + 24, h.time.length - 1), month = +d.time[0].slice(5, 7), out = [];
+    function sum(a, i, n) { for (var s = 0, k = Math.max(0, i - n + 1); k <= i; k++) s += a[k] || 0; return s; }
+    function scan(type, test) { // test(i, 0 주의보 | 1 경보)
+      for (var level = 2; level > 0; level--) for (var i = i0; i <= end; i++) if (test(i, level - 1)) { out.push({ type: type, level: level, time: h.time[i] }); return; }
+    }
+    function twoDays(type, a, limit, sign) { // 이틀 연속
+      for (var level = 2; level > 0; level--) if ([0, 1].every(function (i) { return typeof a[i] === 'number' && a[i] * sign >= limit[level - 1] * sign; })) { out.push({ type: type, level: level }); return; }
+    }
+    scan('호우', function (i, k) { return sum(h.precipitation, i, 3) >= [60, 90][k] || sum(h.precipitation, i, 12) >= [110, 180][k]; });
+    scan('대설', function (i, k) { return sum(h.snowfall, i, 24) >= [5, 20][k]; });
+    scan('강풍', function (i, k) { return h.wind_speed_10m[i] >= [14, 21][k] || h.wind_gusts_10m[i] >= [20, 26][k]; });
+    twoDays('폭염', d.apparent_temperature_max, [33, 35], 1);
+    if (month > 9 || month < 5) twoDays('한파', d.temperature_2m_min, [-12, -15], -1);
+    return out.sort(function (a, b) { return b.level - a.level; });
+  }
+
   function parse(j) {
     var c = j.current, k = classify(c.weather_code), start = c.time.slice(0, 13), i0 = 0, hours = [], i;
     for (i = 0; i < j.hourly.time.length; i++) if (j.hourly.time[i].slice(0, 13) === start) i0 = i;
@@ -44,14 +64,14 @@
       wind: c.wind_speed_10m, windDir: c.wind_direction_10m, snowDepth: j.hourly.snow_depth[i0] || 0,
       hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0],
       sunrise: hourOf(j.daily.sunrise[0]), sunset: hourOf(j.daily.sunset[0]),
-      offset: j.utc_offset_seconds, hours: hours, days: days(j.daily)
+      offset: j.utc_offset_seconds, hours: hours, days: days(j.daily), alerts: alerts(j, i0)
     };
   }
 
   function load(city, done) {
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
       '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m' +
-      '&hourly=temperature_2m,weather_code,is_day,snow_depth&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max' +
+      '&hourly=temperature_2m,weather_code,is_day,snow_depth,precipitation,snowfall,wind_speed_10m,wind_gusts_10m&daily=apparent_temperature_max,sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max' +
       '&timezone=' + encodeURIComponent(city.tz) + '&forecast_days=7&wind_speed_unit=ms';
     request(url, function (j) {
       var w = parse(j);

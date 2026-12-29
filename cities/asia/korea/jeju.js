@@ -7,7 +7,7 @@
   function field(x, z) { return (x > 2.0 && x < 3.5 && z > 1.0 && z < 2.1) || (x > -4.0 && x < -3.0 && z > 1.4 && z < 2.3); } // 유채꽃밭
 
   C.define({
-    id: 'jeju', name: '제주', plate: 'JEJU', continent: '아시아', country: '한국', lat: 33.4996, lon: 126.5312, tz: 'Asia/Seoul', offset: 32400,
+    id: 'jeju', name: '제주', plate: 'JEJU', base: '#4b4642', continent: '아시아', country: '한국', lat: 33.4996, lon: 126.5312, tz: 'Asia/Seoul', offset: 32400,
     mean: [6, 7, 10, 15, 19, 22, 27, 27, 23, 18, 13, 8], freeze: 0, ground: 'grass', sand: '#5f5c5a', beach: 0.16, margin: 0.55, flora: C.FLORA.mild,
     shore: function (x, z) { return Math.max(island(x, z), C.islet(x, z, SX, SZ, 1.2), C.islet(x, z, 5.1, -2.2, 0.5), C.islet(x, z, -3.9, 4.6, 0.4)); },
     hills: function (x, z) {

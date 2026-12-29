@@ -22,7 +22,7 @@
   }
 
   C.define({
-    id: 'ulleung', name: '울릉도', plate: 'ULLEUNGDO', continent: '아시아', country: '한국', lat: 37.4845, lon: 130.9057, tz: 'Asia/Seoul', offset: 32400,
+    id: 'ulleung', name: '울릉도', plate: 'ULLEUNGDO', base: '#3b5550', continent: '아시아', country: '한국', lat: 37.4845, lon: 130.9057, tz: 'Asia/Seoul', offset: 32400,
     mean: [2, 2, 5, 11, 15, 19, 23, 24, 20, 15, 10, 5], freeze: 0, ground: 'grass', sand: '#6f675c', beach: 0.08,
     shore: function (x, z) { return Math.max(island(x, z), C.islet(x, z, GX, GZ, 0.75)); }, hills: hills,
     rock: [2.6, 3.3],

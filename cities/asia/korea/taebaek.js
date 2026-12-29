@@ -6,7 +6,7 @@
   function field(x, z) { return x > -1.6 && x < 5 && z < -1.5 && z > -4.4; } // 배추밭 비탈
 
   C.define({
-    id: 'taebaek', name: '태백', plate: 'TAEBAEK', continent: '아시아', country: '한국', lat: 37.1641, lon: 128.9856, tz: 'Asia/Seoul', offset: 32400,
+    id: 'taebaek', name: '태백', plate: 'TAEBAEK', base: '#484a4c', continent: '아시아', country: '한국', lat: 37.1641, lon: 128.9856, tz: 'Asia/Seoul', offset: 32400,
     mean: [-5, -2, 3, 9, 15, 18, 22, 22, 17, 11, 4, -2], ground: 'grass', margin: 0.55, townTop: -0.9, flow: [0, 1], open: 0.62,
     shore: function (x, z) { return Math.min(z > -0.9 ? Math.abs(x - streamX(z)) - 0.32 : C.hyp(x - streamX(-0.9), z + 0.9) - 0.32, C.hyp((x - PX) / 1.25, z - PZ) - 0.75); },
     hills: function (x, z) { var r = 2.15 * K.smooth(-0.9, -4.6, z) * (0.85 + 0.12 * Math.sin(x * 1.1)); return Math.max(r, C.peaks([[AX, AZ, 2.35, 1.25], [-5.6, -4.9, 2.6, 1.2]], x, z, 0.08)); },

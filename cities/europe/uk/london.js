@@ -28,7 +28,7 @@
   }
 
   C.define({
-    id: 'london', name: '런던', plate: 'LONDON', continent: '유럽', country: '영국', lat: 51.5072, lon: -0.1276, tz: 'Europe/London', offset: 0,
+    id: 'london', name: '런던', plate: 'LONDON', base: '#5a3b40', continent: '유럽', country: '영국', lat: 51.5072, lon: -0.1276, tz: 'Europe/London', offset: 0,
     mean: [5, 6, 8, 10, 14, 17, 19, 19, 16, 12, 8, 6], flora: C.FLORA.west, margin: 0.55, ground: '#cbc5b8', open: 0.6,
     shore: function (x, z) { return Math.abs(z - riverZ(x)) - WIDE; },
     paint: function (c, x, y, z, n, d, month, flora) { if (x < -2.6 && z < -3.35 && d > 0.4) { c.set(flora.grass); return true; } return false; }, // 하이드파크

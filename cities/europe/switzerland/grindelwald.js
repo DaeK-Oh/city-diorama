@@ -17,7 +17,7 @@
   function cow(B, x, y, z, ry) { C.put(B, x, z, 1.25, function () { B.box(0, 0.08, 0, 0.2, 0.1, 0.09, '#c98f5a'); B.box(0.03, 0.079, 0, 0.06, 0.103, 0.094, '#fbf6ea'); B.box(0.13, 0.13, 0, 0.08, 0.07, 0.06, '#c98f5a'); [[-0.07, -0.03], [-0.07, 0.03], [0.07, -0.03], [0.07, 0.03]].forEach(function (p) { B.box(p[0], 0, p[1], 0.022, 0.09, 0.022, '#a87345'); }); }, y, ry); }
 
   C.define({
-    id: 'grindelwald', name: '그린델발트', plate: 'GRINDELWALD', continent: '유럽', country: '스위스', lat: 46.6242, lon: 8.0414, tz: 'Europe/Zurich', offset: 3600,
+    id: 'grindelwald', name: '그린델발트', plate: 'GRINDELWALD', base: '#5e4a3a', continent: '유럽', country: '스위스', lat: 46.6242, lon: 8.0414, tz: 'Europe/Zurich', offset: 3600,
     mean: [-3, -2, 1, 5, 10, 13, 15, 15, 11, 7, 1, -2], flora: C.FLORA.west, ground: 'grass', margin: 0.6, water: '#4fa9b0', beach: 0.1, sand: '#a9a594',
     shore: function (x, z) { return lake(x, z); }, hills: hills,
     paint: function (c, x, y, z, n, d, month, flora) {

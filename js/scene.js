@@ -6,6 +6,8 @@
    paint(...)  지면 색을 직접 정할 때 true 반환
    water       얕은 물의 색. 생략하면 기본 청록
    south       남반구 도시. 계절 미리보기가 반대로 적용된다
+   base        받침대 색. 밝은 글자가 읽히도록 어두운 색을 쓴다
+   gulls       갈매기 비행 경로 목록 (Effects.gulls)
    keep        랜드마크 자리 [x, z, 반폭, 반깊이]
    block(...)  시가지 한 칸을 채우는 함수. true를 돌려주면 나무 자리 */
 (function () {
@@ -317,6 +319,7 @@
       var leaves = trees(flora, rand, spots);
       if (leaves.p.length) group.add(leaves.mesh(leafy));
       if ((w = water())) group.add(w);
+      if (spec.gulls) group.add(Effects.gulls(spec.gulls));
       return { group: group, flora: flora };
     };
     window.Cities = window.Cities || {};

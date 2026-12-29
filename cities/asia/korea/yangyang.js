@@ -12,7 +12,7 @@
   }
 
   C.define({
-    id: 'yangyang', name: '양양', plate: 'YANGYANG', continent: '아시아', country: '한국', lat: 38.0754, lon: 128.6190, tz: 'Asia/Seoul', offset: 32400,
+    id: 'yangyang', name: '양양', plate: 'YANGYANG', base: '#386270', continent: '아시아', country: '한국', lat: 38.0754, lon: 128.6190, tz: 'Asia/Seoul', offset: 32400,
     mean: [0, 2, 6, 12, 17, 21, 24, 24, 20, 15, 8, 2], freeze: 0.25, sand: '#efdcab', beach: 0.95, margin: 1.4, townTop: -3, flow: [0, 1], open: 0.62, water: '#5fb3b8',
     shore: function (x, z) { return Math.min(coast(x) - z, z < 1.9 ? Math.abs(x - riverX(z)) - 0.42 : 9); },
     hills: function (x, z) {

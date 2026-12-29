@@ -22,7 +22,7 @@
   }
 
   C.define({
-    id: 'jeonju', name: '전주', plate: 'JEONJU', continent: '아시아', country: '한국', lat: 35.8242, lon: 127.1480, tz: 'Asia/Seoul', offset: 32400,
+    id: 'jeonju', name: '전주', plate: 'JEONJU', base: '#5f4632', continent: '아시아', country: '한국', lat: 35.8242, lon: 127.1480, tz: 'Asia/Seoul', offset: 32400,
     mean: [0, 2, 7, 13, 19, 23, 27, 27, 22, 15, 9, 2], margin: 0.5, ground: '#d8cdb8', open: 0.4, step: 0.98, townTop: -4.4, size: [1.75, 1.6, 1.75],
     shore: function (x, z) { return Math.min(Math.abs(z - riverZ(x)) - 0.42, pond(x, z)); },
     hills: function (x, z) { return C.peaks([[5.5, -5.2, 1.6, 1.0], [2.9, -5.7, 1.2, 1.0], [-0.2, -5.8, 0.9, 0.9]], x, z) + 0.95 * C.bump(x, z, OX, OZ, 0.95); },
