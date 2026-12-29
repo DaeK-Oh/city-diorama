@@ -6,7 +6,7 @@
   function coast(x) { return 3.0 + 0.3 * Math.sin(x * 0.6 + 1) + x * 0.13; }
 
   C.define({
-    id: 'losangeles', name: 'LA', plate: 'LOS ANGELES', region: '미국', lat: 34.0522, lon: -118.2437, tz: 'America/Los_Angeles', offset: -28800,
+    id: 'losangeles', name: 'LA', plate: 'LOS ANGELES', continent: '미주', country: '미국', lat: 34.0522, lon: -118.2437, tz: 'America/Los_Angeles', offset: -28800,
     mean: [14, 15, 16, 17, 19, 21, 24, 24, 24, 21, 17, 14], freeze: 0, flora: C.FLORA.dry, sand: '#ecdcb2', beach: 0.6, margin: 0.95, townTop: -3, ground: '#d2c9b6',
     shore: function (x, z) { return coast(x) - z; },
     hills: function (x, z) { return C.peaks([[-5, -5.4, 1.7, 1.2], [-2.7, -5.2, 2.0, 1.2], [-0.4, -5.3, 2.25, 1.2], [2.3, -4.9, 1.7, 1.15], [5, -5.3, 2.0, 1.2]], x, z, 0.12) * (1 - K.smooth(-3.7, -2.7, z)); },

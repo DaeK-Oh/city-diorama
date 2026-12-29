@@ -15,17 +15,18 @@
 
   /* 강물: 물결, 빗방울 파문, 살얼음, 야간 불빛 반사 */
   // flow: 흐르는 방향 [x, z], freeze: 결빙 정도(바다는 0)
-  function waterMaterial(flow, freeze) {
+  function waterMaterial(flow, freeze, tint) {
     var u = {}, k;
     for (k in U) u[k] = U[k];
     u.uFlow = { value: new T.Vector2(flow[0], flow[1]) }; u.uFreeze = { value: freeze };
+    u.uShal = { value: new T.Color(tint || '#5c9ea3') }; u.uTint = { value: tint ? 0.5 : 0 };
     return shader('attribute float aShore; varying float vD; ' + PASS.replace('vP = position;', 'vP = position; vD = aShore;'),
-      'varying vec3 vP; varying float vD; uniform vec2 uFlow; uniform float uFreeze; uniform float uTime,uNight,uRain,uIce,uSnow,uLight,uWet; uniform vec2 uWind; uniform vec3 uSky,uSkyTop;' + NOISE +
+      'varying vec3 vP; varying float vD; uniform vec2 uFlow; uniform float uFreeze; uniform vec3 uShal; uniform float uTint; uniform float uTime,uNight,uRain,uIce,uSnow,uLight,uWet; uniform vec2 uWind; uniform vec3 uSky,uSkyTop;' + NOISE +
       'void main(){ vec2 p = vec2(dot(vP.xz, uFlow), dot(vP.xz, vec2(-uFlow.y, uFlow.x))); float ice0 = uIce*uFreeze; float chop = .5 + 4.*length(uWind);' +
       ' float bank = smoothstep(-.7, .05, vD);' +
       ' float a = ns(vec2(p.x*2.2 - uTime*.16, p.y*6.)), b = ns(vec2(p.x*5. - uTime*.27, p.y*13. + uTime*.06));' +
       ' float wave = a*.6 + b*.4;' +
-      ' vec3 deep = mix(vec3(.13,.38,.5), vec3(.05,.1,.2), uNight), shal = mix(vec3(.36,.62,.64), vec3(.09,.17,.28), uNight);' +
+      ' vec3 deep = mix(mix(vec3(.13,.38,.5), uShal, uTint), vec3(.05,.1,.2), uNight), shal = mix(uShal, vec3(.09,.17,.28), uNight);' +
       ' vec3 c = mix(deep, shal, bank*.75) * mix(.72, 1., uLight);' +
       ' c = mix(c, mix(uSky, uSkyTop, .4), .24 + .3*smoothstep(.35,.8,wave));' +
       ' c += smoothstep(.7, .8, wave) * chop * .3 * (.25 + .75*uLight) * (1.-.7*uNight);' +
@@ -53,16 +54,6 @@
       ' c += st * uNight * uClear * (.65 + .35*sin(uTime*.6 + r*90.)); gl_FragColor = vec4(c,1.); }',
       { uSky: U.uSky, uSkyTop: U.uSkyTop, uNight: U.uNight, uTime: U.uTime, uClear: { value: 1 } }, { side: T.BackSide, depthWrite: false });
     var mesh = new T.Mesh(g, m); mesh.renderOrder = -5; return mesh;
-  }
-
-  /* 화면 전체 배경 그라데이션 */
-  function page() {
-    var g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
-    var m = shader('varying vec2 v; void main(){ v = position.xy*.5+.5; gl_Position = vec4(position.xy, 1., 1.); }',
-      'varying vec2 v; uniform vec3 a,b; void main(){ float d = fract(sin(dot(gl_FragCoord.xy, vec2(12.98,78.23)))*43758.5)/200.; gl_FragColor = vec4(mix(b, a, v.y)+d, 1.); }',
-      { a: { value: new T.Color() }, b: { value: new T.Color() } }, { depthTest: false, depthWrite: false });
-    var mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -10; return mesh;
   }
 
   function radial(stops, size) {
@@ -256,12 +247,12 @@
       x.fillText(plate.split('').join('\u2009\u2009'), 512, 34);
       label.material.map.needsUpdate = true;
     };
-    var sh = new T.Mesh(new T.PlaneBufferGeometry(22, 22), new T.MeshBasicMaterial({
+    var sh = new T.Mesh(new T.PlaneBufferGeometry(20, 20), new T.MeshBasicMaterial({
       map: radial([[0, 'rgba(20,24,34,.4)'], [0.5, 'rgba(20,24,34,.26)'], [1, 'rgba(20,24,34,0)']], 128), transparent: true, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = FLOOR - 0.72; sh.renderOrder = -4; g.add(sh);
     return g;
   }
 
-  window.Effects = { waterMaterial: waterMaterial, backdrop: backdrop, page: page, orb: orb, Clouds: Clouds, rain: rain, flakes: flakes,
+  window.Effects = { waterMaterial: waterMaterial, backdrop: backdrop, orb: orb, Clouds: Clouds, rain: rain, flakes: flakes,
     windLines: windLines, fog: fog, Lightning: Lightning, showcase: showcase };
 })();

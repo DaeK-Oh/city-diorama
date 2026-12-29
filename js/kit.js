@@ -25,8 +25,12 @@
   var m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v3 = new T.Vector3(), s3 = new T.Vector3();
   var a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), nn = new T.Vector3(), col = new T.Color();
 
-  // Scene.move가 정한 확대와 이동
-  function place(v, f) { v.set(f.to[0] + (v.x - f.from[0]) * f.s[0], f.y[1] + (v.y - f.y[0]) * f.s[1], f.to[1] + (v.z - f.from[1]) * f.s[2]); }
+  // Scene.move와 Scene.put이 정한 확대, 회전, 이동. up은 바깥쪽 변환
+  function place(v, f) {
+    var x = (v.x - f.from[0]) * f.s[0], z = (v.z - f.from[1]) * f.s[2], r = f.r;
+    v.set(f.to[0] + (r ? x * r[0] + z * r[1] : x), f.y[1] + (v.y - f.y[0]) * f.s[1], f.to[1] + (r ? z * r[0] - x * r[1] : z));
+    if (f.up) place(v, f.up);
+  }
 
   /* o: x y z ry rx rz sx sy sz / win:{s,nx,ny,nz} 창문 / glow 야간 발광 / sway 흔들림 */
   Builder.prototype.add = function (geo, color, o) {

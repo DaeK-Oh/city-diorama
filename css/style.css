@@ -14,10 +14,13 @@ body.dark { color: #eef2f8; }
 #btnCity { pointer-events: auto; height: 2.75rem; min-height: 40px; padding: 0 .25rem 0 0; text-align: left; line-height: 1.2; font-weight: 600; vertical-align: middle; }
 #btnCity small { display: block; font-size: .8125rem; font-weight: 400; opacity: .72; }
 #btnCity svg { width: .875rem; height: .875rem; margin-left: .5rem; }
-#cities { left: 2rem; top: 4.75rem; padding: 8px 12px; }
+#cities { left: 2rem; top: 4.75rem; padding: 8px 12px; max-height: calc(100% - 5.75rem); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#cities nav { display: flex; padding-bottom: 6px; border-bottom: 1px solid #e3e8eb; }
+#cities nav button { width: auto; height: 44px; padding: 0 14px; font-weight: 500; border-bottom: 3px solid transparent; border-radius: 0; }
+#cities nav button[aria-pressed=true] { font-weight: 600; border-bottom-color: #2f8fe0; }
 #cities div { display: flex; padding: 6px 0; }
 #cities div + div { border-top: 1px solid #e3e8eb; }
-#cities b { width: 48px; line-height: 50px; font-weight: 500; opacity: .72; }
+#cities b { width: 60px; line-height: 50px; font-weight: 500; opacity: .72; }
 #cities p { width: 400px; }
 #cities small { display: block; font-size: 12px; font-weight: 400; opacity: .72; }
 #cities button { width: 100px; height: 50px; font-size: 15px; line-height: 1.25; border-radius: 8px; }
@@ -77,7 +80,7 @@ footer button { padding: 13px 10px; font-weight: 600; }
   background: #fff; color: #22303a; font-size: 14px; }
 .row b { display: inline-block; width: 42px; font-weight: 500; opacity: .72; }
 :lang(en) .row b { width: 62px; }
-:lang(en) #cities b { width: 56px; }
+:lang(en) #cities b { width: 78px; }
 :lang(en) #week span { width: 2.75rem; }
 .row button { padding: 10px; min-height: 40px; border-radius: 8px; }
 .row button.on { background: #22303a; color: #fff; }
@@ -96,9 +99,13 @@ footer button { padding: 13px 10px; font-weight: 600; }
 @media (max-aspect-ratio: 999/1000) and (max-width: 600px) { /* 폭이 좁으면 주간 예보를 아래에 가로로 */
   #now { left: 1rem; top: .75rem; }
   #cities { left: 8px; top: 4rem; }
-  #cities b { width: 42px; }
-  #cities p { width: 288px; }
-  #cities button { width: 96px; }
+  #cities b { width: 52px; font-size: 13px; }
+  #cities p { width: 276px; }
+  #cities button { width: 92px; }
+  :lang(en) #cities b { width: 82px; }
+  :lang(en) #cities p { width: 252px; }
+  :lang(en) #cities p button { width: 84px; font-size: 13px; }
+  #cities nav button { padding: 0 10px; }
   #clock { font-size: 1.5rem; }
   #temp { font-size: 3.5rem; }
   #emoji { font-size: 2.5rem; margin-left: .5rem; }

@@ -5,7 +5,7 @@
   function coast(x) { return 2.75 + 0.35 * Math.sin(x * 0.9 + 0.5) - (x > 0 ? x * 0.08 : 0); }
 
   C.define({
-    id: 'tokyo', name: '도쿄', plate: 'TOKYO', region: '일본', lat: 35.6762, lon: 139.6503, tz: 'Asia/Tokyo', offset: 32400,
+    id: 'tokyo', name: '도쿄', plate: 'TOKYO', continent: '아시아', country: '일본', lat: 35.6762, lon: 139.6503, tz: 'Asia/Tokyo', offset: 32400,
     mean: [5, 6, 9, 14, 19, 22, 26, 27, 23, 18, 13, 8], freeze: 0, margin: 0.5, townTop: -5.4, open: 0.62,
     shore: function (x, z) { return Math.max(coast(x) - z, C.islet(x, z * 1.15, 4.5, 5.9, 1.55)); },
     hills: function (x, z) { // 밑자락이 길게 퍼지는 원뿔형 화산

@@ -25,7 +25,7 @@
   }
 
   C.define({
-    id: 'busan', name: '부산', plate: 'BUSAN', region: '한국', lat: 35.1796, lon: 129.0756, tz: 'Asia/Seoul', offset: 32400,
+    id: 'busan', name: '부산', plate: 'BUSAN', continent: '아시아', country: '한국', lat: 35.1796, lon: 129.0756, tz: 'Asia/Seoul', offset: 32400,
     mean: [3, 5, 9, 14, 18, 21, 25, 27, 23, 18, 12, 6], freeze: 0, sand: '#e6d6ac', beach: 0.38, margin: 0.85, townTop: -4,
     shore: function (x, z) { return Math.max(coast(x) - z, C.islet(x, z, 4.9, 4.9, 0.55), C.islet(x, z, 3.95, 5.25, 0.42), C.islet(x, z, 5.6, 4.35, 0.32)); },
     hills: function (x, z) {

@@ -4,6 +4,8 @@
    shore(x,z)  물가까지의 거리. 양수는 육지, 음수는 물. 생략하면 물 없음
    hills(x,z)  언덕 높이
    paint(...)  지면 색을 직접 정할 때 true 반환
+   water       얕은 물의 색. 생략하면 기본 청록
+   south       남반구 도시. 계절 미리보기가 반대로 적용된다
    keep        랜드마크 자리 [x, z, 반폭, 반깊이]
    block(...)  시가지 한 칸을 채우는 함수. true를 돌려주면 나무 자리 */
 (function () {
@@ -266,7 +268,7 @@
       var g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
       g.setAttribute('aShore', new T.Float32BufferAttribute(A, 1));
-      return new T.Mesh(g, Effects.waterMaterial(spec.flow || [1, 0], spec.freeze === undefined ? 1 : spec.freeze));
+      return new T.Mesh(g, Effects.waterMaterial(spec.flow || [1, 0], spec.freeze === undefined ? 1 : spec.freeze, spec.water));
     }
 
     function town(B, rand, month) {

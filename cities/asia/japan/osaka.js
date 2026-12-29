@@ -40,7 +40,7 @@
   }
 
   C.define({
-    id: 'osaka', name: '오사카', plate: 'OSAKA', region: '일본', lat: 34.6937, lon: 135.5023, tz: 'Asia/Tokyo', offset: 32400,
+    id: 'osaka', name: '오사카', plate: 'OSAKA', continent: '아시아', country: '일본', lat: 34.6937, lon: 135.5023, tz: 'Asia/Tokyo', offset: 32400,
     mean: [6, 7, 10, 16, 20, 24, 28, 29, 25, 20, 14, 9], margin: 0.55, open: 0.62,
     shore: function (x, z) {
       var r = Math.max(Math.abs(x - CX), Math.abs(z - CZ)), moat = Math.abs(r - 1.82) - 0.24, canal = Math.abs(z - canalZ(x)) - 0.52;

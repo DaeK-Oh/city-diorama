@@ -6,7 +6,7 @@
   function marin(x) { return -4.35 - 0.3 * Math.sin(x * 1.1 + 1) - Math.max(0, x + 1.5) * 0.55; }
 
   C.define({
-    id: 'sanfrancisco', name: '샌프란시스코', plate: 'SAN FRANCISCO', region: '미국', lat: 37.7749, lon: -122.4194, tz: 'America/Los_Angeles', offset: -28800,
+    id: 'sanfrancisco', name: '샌프란시스코', plate: 'SAN FRANCISCO', continent: '미주', country: '미국', lat: 37.7749, lon: -122.4194, tz: 'America/Los_Angeles', offset: -28800,
     mean: [11, 12, 13, 14, 14, 16, 16, 17, 18, 17, 14, 11], freeze: 0, flora: C.FLORA.dry, margin: 0.5, ground: '#d3ccbe',
     shore: function (x, z) {
       var city = Math.min(z - north(x), x + 5.35 + 0.25 * Math.sin(z * 1.4)); // 서쪽은 태평양

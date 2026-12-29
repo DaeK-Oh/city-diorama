@@ -10,7 +10,7 @@
 
 ```sh
 git init -b main
-git add .nojekyll README.md index.html css js
+git add .nojekyll README.md index.html css js cities
 git commit -m "서울 날씨 디오라마"
 git remote add origin https://github.com/<계정>/<저장소>.git
 git push -u origin main
@@ -41,16 +41,24 @@ git push -u origin main
 
 ## 도시 바꾸기
 
-왼쪽 위 **도시 이름**을 누르면 지역별 도시 목록이 펼쳐집니다. 고른 도시는 기기에 저장되어 다음에 열 때도 유지됩니다. 항상 같은 도시로 시작하려면 설정에서 기본 도시를 정합니다. 주소로 고정할 수도 있습니다.
+왼쪽 위 **도시 이름**을 누르면 대륙 탭과 국가별 도시 목록이 펼쳐집니다. 고른 도시는 기기에 저장되어 다음에 열 때도 유지됩니다. 항상 같은 도시로 시작하려면 설정에서 기본 도시를 정합니다. 주소로 고정할 수도 있습니다.
 
 `?city=busan`
 
-| 지역 | id |
-| --- | --- |
-| 한국 | `seoul` `busan` `daejeon` `bucheon` `gwangju` `jeju` `ulleung` `dokdo` |
-| 일본 | `osaka` `tokyo` |
-| 미국 | `losangeles` `sanfrancisco` `newyork` |
-| 유럽 | `london` `paris` |
+| 대륙 | 국가 | id |
+| --- | --- | --- |
+| 아시아 | 한국 | `seoul` `busan` `daegu` `daejeon` `gwangju` `jeonju` `bucheon` `ansan` `dangjin` `chuncheon` `sokcho` `yangyang` `taebaek` `goseong` `namhae` `jeju` `ulleung` `dokdo` |
+| 아시아 | 일본 | `tokyo` `osaka` |
+| 미주 | 미국 | `newyork` `losangeles` `sanfrancisco` |
+| 유럽 | 영국 | `london` |
+| 유럽 | 프랑스 | `paris` `nice` |
+| 유럽 | 체코 | `prague` |
+| 유럽 | 헝가리 | `budapest` |
+| 유럽 | 스위스 | `grindelwald` |
+| 오세아니아 | 호주 | `melbourne` |
+| 오세아니아 | 피지 | `nadi` |
+
+`goseong`은 경상남도 고성군입니다. 멜버른처럼 남반구에 있는 도시는 계절이 반대로 표현됩니다.
 
 시각과 일출·일몰은 각 도시의 현지 시간입니다.
 
@@ -86,10 +94,31 @@ python3 -m http.server 8000
 | `js/kit.js` | 지오메트리 병합, 눈과 창문 불빛 재질, 월별 식생, 나무, 기와지붕 |
 | `js/effects.js` | 하늘, 구름, 비, 눈, 바람, 안개, 번개, 강물 |
 | `js/scene.js` | 지형, 물, 시가지, 나무, 다리와 탑 등 도시 공용 틀 |
-| `js/cities/*.js` | 도시별 지형과 랜드마크 |
-| `js/main.js` | 날씨를 장면 상태로 변환, 카메라, UI |
+| `js/props.js` | 한옥, 불상, 성당, 배, 풍력발전기 등 여러 도시가 함께 쓰는 소품 |
+| `js/main.js` | 날씨를 장면 상태로 변환, 배경색, 카메라, UI |
+| `cities/대륙/국가/도시.js` | 도시별 지형과 랜드마크 |
 
-도시를 추가하려면 `js/cities/daejeon.js`처럼 `Scene.define({...})`를 호출하는 파일을 만들고 `index.html`에 스크립트를 한 줄 추가합니다. 도시 목록에는 자동으로 나타납니다.
+```
+cities/
+├── asia/
+│   ├── korea/        서울, 부산, 대구, 대전, 광주, 전주, 부천, 안산, 당진, 춘천, 속초, 양양, 태백, 고성, 남해, 제주, 울릉도, 독도
+│   └── japan/        도쿄, 오사카
+├── americas/
+│   └── usa/          뉴욕, LA, 샌프란시스코
+├── europe/
+│   ├── uk/           런던
+│   ├── france/       파리, 니스
+│   ├── czechia/      프라하
+│   ├── hungary/      부다페스트
+│   └── switzerland/  그린델발트
+└── oceania/
+    ├── australia/    멜버른
+    └── fiji/         나디
+```
+
+도시를 추가하려면 해당 폴더에 `Scene.define({...})`를 호출하는 파일을 만들고 `index.html`에 스크립트를 한 줄 추가합니다. `continent`와 `country` 값에 따라 도시 목록에 자동으로 나타납니다. 새 대륙이나 국가라면 `js/main.js`의 `EN`에 영어 이름도 넣습니다.
+
+큐브 뒤 배경색은 `js/main.js`의 `PAGE`에서 날씨별로 낮과 밤 색을 정합니다.
 
 ## 구형 기기 제약
 

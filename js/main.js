@@ -27,7 +27,8 @@
     '좋음': 'Good', '보통': 'Moderate', '나쁨': 'Bad', '매우 나쁨': 'Very bad', '정보 없음': 'No data', '오늘': 'Today',
     '일': 'Sun', '월': 'Mon', '화': 'Tue', '수': 'Wed', '목': 'Thu', '금': 'Fri', '토': 'Sat',
     '북': 'N', '북동': 'NE', '동': 'E', '남동': 'SE', '남': 'S', '남서': 'SW', '서': 'W', '북서': 'NW',
-    '한국': 'Korea', '일본': 'Japan', '미국': 'USA', '유럽': 'Europe',
+    '아시아': 'Asia', '미주': 'Americas', '유럽': 'Europe', '오세아니아': 'Oceania',
+    '한국': 'Korea', '일본': 'Japan', '미국': 'USA', '영국': 'UK', '프랑스': 'France', '체코': 'Czechia', '헝가리': 'Hungary', '스위스': 'Switzerland', '호주': 'Australia', '피지': 'Fiji',
     '날씨': 'Weather', '계절': 'Season', '시간': 'Time', '봄': 'Spring', '여름': 'Summer', '가을': 'Autumn', '겨울': 'Winter', '일출': 'Sunrise', '낮': 'Day', '일몰': 'Sunset', '밤': 'Night',
     '실제 날씨로 돌아가기': 'Back to live weather', '미리보기': 'Preview', '새로고침': 'Refresh', '자동 회전': 'Auto-rotate', '도시 선택': 'Choose a city', '주간 예보': '7-day forecast',
     '설정': 'Settings', '언어': 'Language', '기본 도시': 'Default city', '미리보기 기능': 'Preview feature', '마지막에 본 도시': 'Last viewed city',
@@ -60,11 +61,12 @@
     var sc = sun.shadow.camera; sc.left = sc.bottom = -9; sc.right = sc.top = 9; sc.near = 1; sc.far = 40;
     scene.add(hemi, sun, sun.target);
 
-    var page = Effects.page(), back = Effects.backdrop(), clouds = new Effects.Clouds(), bolt = new Effects.Lightning();
+    var back = Effects.backdrop(), clouds = new Effects.Clouds(), bolt = new Effects.Lightning();
     var rain = Effects.rain(900), snow = Effects.flakes(900, 0.075, 6, 0.115), drift = Effects.flakes(70, 0.05, 3.2, 0.12);
     var wind = Effects.windLines(), fog = Effects.fog(), showcase = Effects.showcase();
     var sol = Effects.orb(0.5, '#ffd35c', 'rgba(255,214,120', 3.6), moon = Effects.orb(0.36, '#f4f0dd', 'rgba(200,215,255', 2.2);
-    scene.add(page, back, showcase, clouds.group, bolt.mesh, rain, snow, drift, wind, fog, sol, moon);
+    scene.background = new T.Color();
+    scene.add(back, showcase, clouds.group, bolt.mesh, rain, snow, drift, wind, fog, sol, moon);
 
     var model = null, built = '';
     function buildCity(month) {
@@ -86,7 +88,7 @@
     };
     var LABEL = { clear: '맑음', partly: '구름 조금', overcast: '흐림', rain: '비', thunder: '뇌우', snow: '눈', fog: '안개', windy: '강한 바람' };
     var DEFAULT = { kind: 'partly', temp: 15, cloud: 0.4, precip: 0, wind: 2, windDir: 270, snowDepth: 0, sunrise: 6.5, sunset: 18.5 };
-    var target = {}, now = null, windTo = [0.1, 0];
+    var target = {}, now = null, pageTo = new T.Color(), windTo = [0.1, 0];
 
     function cityTime() { return new Date(Date.now() + (weather || city).offset * 1000); }
     function scenario() {
@@ -136,17 +138,26 @@
       sun.position.set((noon ? Math.cos(ang) : -0.5) * 11, 7 + (noon ? Math.sin(ang) * 6 : 4), 9);
       renderer.shadowMap.needsUpdate = true;
       document.body.className = target.day < 0.45 ? 'dark' : '';
-      if (!now) { now = {}; for (n in target) now[n] = target[n]; U.uWind.value.set(windTo[0], windTo[1]); }
+      pageTo.set(pageColor(w));
+      if (!now) { now = {}; scene.background.copy(pageTo); for (n in target) now[n] = target[n]; U.uWind.value.set(windTo[0], windTo[1]); }
       drawUI(w);
     }
 
     /* ---- 색 ---- */
+    // 큐브 뒤의 단색 배경 [낮, 밤]. 큐브 속 하늘과 다른 계열로 골라 윤곽이 드러나게 한다
+    var PAGE = {
+      clear: ['#f9e7bd', '#2b2f5b'], partly: ['#f3e6cb', '#2d3558'], overcast: ['#dcd6ca', '#2f3440'], fog: ['#e4e0d8', '#3a3d47'],
+      drizzle: ['#b9ced0', '#24383f'], rain: ['#a6c0c6', '#20343d'], thunder: ['#b5afcb', '#2a2744'], snow: ['#dbe8f2', '#34466a']
+    }, DAWN = '#f6cdc4', DUSK = '#e9c0d2';
+    function pageColor(w) {
+      var p = PAGE[w.kind];
+      if (target.day < 0.45) return p[1]; // 글자색(body.dark)과 같은 기준으로 바꿔 항상 읽히게 한다
+      return target.gold > 0.35 && !target.gray ? (w.hour < 12 ? DAWN : DUSK) : p[0];
+    }
     function C(h) { return new T.Color(h); }
     // 순서: 낮, 흐림, 일출몰, 밤, 흐린 밤
     var SKY_TOP = [C('#5fabe0'), C('#8796a3'), C('#7486bb'), C('#0c1431'), C('#171d2c')];
     var SKY_LOW = [C('#cfe9f4'), C('#c3ccd2'), C('#ffb581'), C('#2c3c69'), C('#363e50')];
-    var PAGE_TOP = [C('#c9dfea'), C('#b4bfc6'), C('#e9c6b0'), C('#0a0f1f'), C('#0f141f')];
-    var PAGE_LOW = [C('#f1ece2'), C('#d9dad7'), C('#f7e6d2'), C('#1d2744'), C('#232b3b')];
     var WHITE = C('#ffffff'), WARM = C('#ffc890'), MOONLIGHT = C('#8fa6e0'), HEMI_N = C('#6f82bb');
     var CLOUD_G = C('#7f8a96'), CLOUD_N = C('#56617f'), CLOUD_W = C('#ffd9bd');
     var t1 = new T.Color(), t2 = new T.Color();
@@ -200,7 +211,7 @@
       U.uLight.value = 0.28 + 0.72 * day * (1 - 0.22 * g);
       blend(U.uSkyTop.value, SKY_TOP); blend(U.uSky.value, SKY_LOW);
       U.uSkyTop.value.lerp(WHITE, fl * 0.45);
-      blend(page.material.uniforms.a.value, PAGE_TOP); blend(page.material.uniforms.b.value, PAGE_LOW);
+      scene.background.lerp(pageTo, e);
       back.material.uniforms.uClear.value = 1 - g;
 
       hemi.color.copy(HEMI_N).lerp(WHITE, day); hemi.intensity = 0.42 + 0.28 * day + 0.06 * g * day + fl * 0.8;
@@ -288,6 +299,9 @@
       return '<li><span>' + L(d.date === today ? '오늘' : DAYS[wd]) + '</span><svg viewBox="0 0 24 24" role="img" aria-label="' + L(d.label) + '">' + ICON[d.kind] + '</svg><em>' +
         (typeof d.pop === 'number' ? d.pop + '%' : '') + '</em><b>' + deg(d.hi) + '</b><small>/</small><u>' + deg(d.lo) + '</u></li>';
     }
+    // 남반구에서는 같은 계절이 반년 뒤에 온다
+    function halfYear(m) { return String((+m + 5) % 12 + 1); }
+    function value(b) { var v = b.getAttribute('data-v'); return city.south && b.parentNode.getAttribute('data-key') === 'month' ? halfYear(v) : v; }
     function isPreview() { return !!(preview.weather || preview.month || preview.hour); }
 
     function drawUI(w) {
@@ -308,7 +322,7 @@
       }
       $('status').textContent = p ? L('미리보기 화면입니다') : s;
       [].forEach.call(document.querySelectorAll('.row button[data-v]'), function (b) {
-        b.className = String(preview[b.parentNode.getAttribute('data-key')]) === b.getAttribute('data-v') ? 'on' : '';
+        b.className = String(preview[b.parentNode.getAttribute('data-key')]) === value(b) ? 'on' : '';
       });
     }
 
@@ -325,7 +339,8 @@
     }
 
     function choose(id) {
-      city = Cities[id]; weather = Weather.cached(city); air = null; live = true; now = null; // 전환 애니메이션 없이 바로 새 도시 날씨로
+      if (+preview.month && !city.south !== !Cities[id].south) preview.month = halfYear(preview.month); // 고른 계절을 유지한다
+      city = Cities[id]; tab = city.continent; weather = Weather.cached(city); air = null; live = true; now = null; // 전환 애니메이션 없이 바로 새 도시 날씨로
       put(CITY_KEY, id);
       if (query.city) { // 새로고침했을 때 주소의 도시로 되돌아가지 않도록
         delete query.city;
@@ -336,32 +351,39 @@
       markCity(); apply(); refresh();
     }
     function markCity() {
-      [].forEach.call($('cities').querySelectorAll('button'), function (b) {
+      [].forEach.call($('cities').querySelectorAll('[data-id]'), function (b) {
         var on = b.getAttribute('data-id') === city.id;
         b.className = on ? 'on' : ''; b.setAttribute('aria-selected', on);
       });
     }
-    var fillCities;
-    // 도시 콤보박스: 세로는 지역, 가로는 도시
+    var fillCities, tab = city.continent;
+    // 도시 콤보박스: 위는 대륙, 세로는 국가, 가로는 도시
     (function () {
       var box = $('cities'), btn = $('btnCity');
       fillCities = function () {
-        var region = '', html = '';
+        var region = '', seen = {}, html = '<nav>';
+        Object.keys(Cities).forEach(function (id) {
+          var c = Cities[id].continent;
+          if (!seen[c]) { seen[c] = 1; html += '<button type="button" data-tab="' + c + '" aria-pressed="' + (c === tab) + '">' + L(c) + '</button>'; }
+        });
+        html += '</nav>';
         Object.keys(Cities).forEach(function (id) {
           var c = Cities[id];
-          if (c.region !== region) { html += (region ? '</p></div>' : '') + '<div role="group" aria-label="' + L(c.region) + '"><b>' + L(c.region) + '</b><p>'; region = c.region; }
+          if (c.continent !== tab) return;
+          if (c.country !== region) { html += (region ? '</p></div>' : '') + '<div role="group" aria-label="' + L(c.country) + '"><b>' + L(c.country) + '</b><p>'; region = c.country; }
           html += '<button type="button" role="option" data-id="' + id + '">' + cityName(c) + (lang === 'en' ? '' : '<small>' + english(c) + '</small>') + '</button>';
         });
         box.innerHTML = html + '</p></div>'; markCity();
       };
       function open(on) {
         box.hidden = !on; btn.setAttribute('aria-expanded', on);
-        if (on) { $('panel').hidden = true; showSettings(false); box.querySelector('.on').focus(); }
+        if (on) { $('panel').hidden = true; showSettings(false); if (tab !== city.continent) { tab = city.continent; fillCities(); } box.querySelector('.on').focus(); }
       }
       function outside(e) { if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) open(false); }
       btn.onclick = function () { open(box.hidden); };
       box.addEventListener('click', function (e) {
-        var b = e.target.closest('button'), id = b && b.getAttribute('data-id');
+        var b = e.target.closest('button'), id = b && b.getAttribute('data-id'), t = b && b.getAttribute('data-tab');
+        if (t) { tab = t; fillCities(); box.scrollTop = 0; box.querySelector('[aria-pressed=true]').focus(); return; }
         if (!id) return;
         open(false); btn.focus();
         if (id !== city.id) choose(id);
@@ -397,7 +419,7 @@
       var html = '<option value="">' + L('마지막에 본 도시') + '</option>', region = '';
       Object.keys(Cities).forEach(function (id) {
         var c = Cities[id];
-        if (c.region !== region) { html += (region ? '</optgroup>' : '') + '<optgroup label="' + L(c.region) + '">'; region = c.region; }
+        if (c.country !== region) { html += (region ? '</optgroup>' : '') + '<optgroup label="' + L(c.continent) + ' · ' + L(c.country) + '">'; region = c.country; }
         html += '<option value="' + id + '">' + cityName(c) + '</option>';
       });
       $('home').innerHTML = html + '</optgroup>'; $('home').value = Cities.hasOwnProperty(get(HOME_KEY)) ? get(HOME_KEY) : '';
@@ -430,8 +452,8 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('settings').hidden) { showSettings(false); $('btnSettings').focus(); } });
     $('btnLive').onclick = function () { preview = {}; $('panel').hidden = true; apply(); };
     $('panel').addEventListener('click', function (e) {
-      var v = e.target.getAttribute('data-v'), key = e.target.parentNode.getAttribute('data-key');
-      if (!v) return;
+      if (!e.target.getAttribute('data-v')) return;
+      var v = value(e.target), key = e.target.parentNode.getAttribute('data-key');
       preview[key] = String(preview[key]) === v ? undefined : v; apply();
     });
 
