@@ -1,10 +1,10 @@
-/* iOS 12 Safari: flex gap, clamp(), inset, aspect-ratio 사용 금지 */
+/* 배치와 구조. 색은 각 테마의 theme.css가 정하는 변수(--ink 등)를 쓴다.
+   iOS 12 Safari: flex gap, clamp(), inset, aspect-ratio 사용 금지 */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; background: #dfe8ec;
+html, body { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--void);
   font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", sans-serif; -webkit-font-smoothing: antialiased;
   -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
-body { color: #22303a; transition: color 1.5s; }
-body.dark { color: #eef2f8; }
+body { color: var(--ink); transition: color 1.5s; }
 [hidden] { display: none !important; }
 #stage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
@@ -15,20 +15,20 @@ body.dark { color: #eef2f8; }
 #btnCity small { display: block; font-size: .8125rem; font-weight: 400; opacity: .72; }
 #btnCity svg { width: .875rem; height: .875rem; margin-left: .5rem; }
 #cities { left: 2rem; top: 4.75rem; padding: 8px 12px; max-height: calc(100% - 5.75rem); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-#cities nav { display: flex; padding-bottom: 6px; border-bottom: 1px solid #e3e8eb; }
+#cities nav { display: flex; padding-bottom: 6px; border-bottom: 1px solid var(--sheet-line); }
 #cities nav button { width: auto; height: 44px; padding: 0 14px; font-weight: 500; border-bottom: 3px solid transparent; border-radius: 0; }
-#cities nav button[aria-pressed=true] { font-weight: 600; border-bottom-color: #2f8fe0; }
+#cities nav button[aria-pressed=true] { font-weight: 600; border-bottom-color: var(--accent); }
 #cities div { display: flex; padding: 6px 0; }
-#cities div + div { border-top: 1px solid #e3e8eb; }
+#cities div + div { border-top: 1px solid var(--sheet-line); }
 #cities b { width: 60px; line-height: 50px; font-weight: 500; opacity: .72; }
 #cities p { width: 400px; }
 #cities small { display: block; font-size: 12px; font-weight: 400; opacity: .72; }
 #cities button { width: 100px; height: 50px; font-size: 15px; line-height: 1.25; border-radius: 8px; }
-#cities button.on { background: #22303a; color: #fff; font-weight: 600; }
+#cities button.on { background: var(--pick); color: var(--pick-ink); font-weight: 600; }
 #clock { margin-left: .75rem; vertical-align: middle; font-size: 1.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 #now { left: 1.25rem; }
 #place { padding-left: .75rem; }
-#card { width: 15rem; margin-top: .75rem; padding: .375rem .75rem .75rem; border: 1px solid rgba(34,48,58,.28); border-radius: 12px; }
+#card { width: 15rem; margin-top: .75rem; padding: .375rem .75rem .75rem; border: 1px solid var(--line); border-radius: 12px; }
 #reading { margin: 0 0 .25rem; }
 #emoji { font-size: 3.25rem; line-height: 1; margin-left: .75rem; vertical-align: middle; }
 #temp { display: inline-block; vertical-align: middle; font-size: 5rem; line-height: 1.08; font-weight: 200; margin-left: -.3rem; letter-spacing: -.19rem; font-variant-numeric: tabular-nums; }
@@ -48,15 +48,14 @@ body.dark { color: #eef2f8; }
 #alert li span { font-weight: 400; margin-left: .375rem; }
 #alert small { display: block; font-size: .75rem; opacity: .72; }
 
-#hours { position: absolute; left: 25%; right: 25%; bottom: .75rem; padding: .375rem .875rem; border: 1px solid rgba(34,48,58,.28); border-radius: 12px; display: flex; justify-content: space-between; list-style: none; pointer-events: none; }
+#hours { position: absolute; left: 25%; right: 25%; bottom: .75rem; padding: .375rem .875rem; border: 1px solid var(--line); border-radius: 12px; display: flex; justify-content: space-between; list-style: none; pointer-events: none; }
 #hours li { font-size: .9375rem; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }
 #hours span, #hours b { display: block; }
 #hours span { opacity: .72; }
 #hours svg { display: block; width: 1.5rem; height: 1.5rem; margin: 0 auto; }
 #hours b { font-weight: 600; }
 
-#week { position: absolute; right: 1.25rem; top: 5rem; padding: .375rem .75rem; border: 1px solid rgba(34,48,58,.28); border-radius: 12px; list-style: none; pointer-events: none; white-space: nowrap; }
-body.dark #week, body.dark #card, body.dark #hours { border-color: rgba(238,242,248,.38); }
+#week { position: absolute; right: 1.25rem; top: 5rem; padding: .375rem .75rem; border: 1px solid var(--line); border-radius: 12px; list-style: none; pointer-events: none; white-space: nowrap; }
 #week li { font-size: .9375rem; height: 2.75rem; line-height: 2.75rem; text-align: right; font-variant-numeric: tabular-nums; }
 #week span, #week em, #week b, #week u { display: inline-block; font-style: normal; text-decoration: none; }
 #week span { width: 2rem; text-align: left; }
@@ -66,24 +65,24 @@ body.dark #week, body.dark #card, body.dark #hours { border-color: rgba(238,242,
 #week small { display: inline-block; width: .875rem; text-align: center; font-size: inherit; opacity: .72; }
 #week u { width: 2rem; text-align: left; opacity: .72; }
 
-.switch i { display: inline-block; position: relative; width: 36px; height: 20px; margin-left: 9px; border-radius: 10px; vertical-align: middle; margin-top: -2px; background: rgba(110,125,138,.55); transition: background .2s; }
-.switch i:after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
-[aria-checked=true] i { background: #2f8fe0; }
+.switch i { display: inline-block; position: relative; width: 36px; height: 20px; margin-left: 9px; border-radius: 10px; vertical-align: middle; margin-top: -2px; background: var(--off); transition: background .2s; }
+.switch i:after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--knob); transition: transform .2s; }
+[aria-checked=true] i { background: var(--accent); }
 [aria-checked=true] i:after { transform: translateX(16px); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 footer { position: absolute; right: 66px; top: 10px; font-size: 13px; white-space: nowrap; }
 .icon { width: 44px; height: 44px; vertical-align: middle; border: 4px solid transparent; border-radius: 13px; background-clip: padding-box; } /* 누르는 영역은 44px, 칠하는 배경은 36px */
 .icon svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
-#btnSpin[aria-checked=true] { color: #fff; background-color: #2f7fc8; }
+#btnSpin[aria-checked=true] { color: var(--on-ink); background-color: var(--on); }
 #btnSettings { position: absolute; right: 22px; top: 10px; width: 44px; height: 44px; }
 #btnSettings svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
 #settings { right: 24px; top: 62px; width: 300px; padding: 8px 16px; }
 .set { display: flex; justify-content: space-between; align-items: center; min-height: 54px; }
-.set + .set { border-top: 1px solid #e3e8eb; }
+.set + .set { border-top: 1px solid var(--sheet-line); }
 #langs button { height: 40px; padding: 0 12px; border-radius: 8px; }
-#langs button.on { background: #22303a; color: #fff; }
-#home { font: inherit; font-size: 16px; color: inherit; height: 40px; max-width: 170px; padding: 0 8px; border: 1px solid #b9c3ca; border-radius: 8px; background: #fff; }
+#langs button.on { background: var(--pick); color: var(--pick-ink); }
+#home, #theme, #size { font: inherit; font-size: 16px; color: inherit; height: 40px; max-width: 170px; padding: 0 8px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--field); }
 .switch { height: 40px; padding: 0 2px; }
 #status { opacity: .72; vertical-align: middle; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-appearance: none; }
@@ -92,13 +91,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #panel { right: 24px; top: 62px; }
 
 .sheet { position: absolute; z-index: 2; padding: 14px 16px; border-radius: 12px;
-  background: #fff; color: #22303a; font-size: 14px; }
+  background: var(--sheet); color: var(--sheet-ink); font-size: 14px; }
 .row b { display: inline-block; width: 42px; font-weight: 500; opacity: .72; }
 :lang(en) .row b { width: 62px; }
 :lang(en) #cities b { width: 78px; }
 :lang(en) #week span { width: 2.75rem; }
 .row button { padding: 10px; min-height: 40px; border-radius: 8px; }
-.row button.on { background: #22303a; color: #fff; }
+.row button.on { background: var(--pick); color: var(--pick-ink); }
 #error { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-size: 17px; padding: 0 40px; }
 
 @media (max-aspect-ratio: 999/1000) {
@@ -153,6 +152,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   #settings { right: 8px; }
   #btnSettings { right: 8px; top: 8px; }
 }
+/* 세로 화면에서 글자를 크게 하면 기온과 상세를 옆으로 놓을 폭이 모자라 위아래로 쌓는다 (main.js가 stack을 붙인다) */
+.stack #main { display: flex; align-items: center; width: 100%; }
+.stack #cond { margin-left: 1rem; }
+.stack #detail { flex: none; width: 100%; margin-top: .25rem; }
+.stack #hours { left: 20%; right: 20%; }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { /* 0.8배로 줄여도 세로가 모자란 창 */
   #hours { display: none; } #now { top: .75rem; } #cities { top: 4rem; } #temp { font-size: 4rem; } #detail { margin-top: .25rem; } #detail div { margin-bottom: .2rem; }
   #card { margin-top: .375rem; padding-bottom: .375rem; } #alert { margin-top: .25rem; }

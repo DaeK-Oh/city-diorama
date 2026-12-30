@@ -10,7 +10,7 @@
   location.search.slice(1).split('&').forEach(function (s) { var p = s.split('='); if (p[1]) query[p[0]] = p[1]; });
   // 도시: 주소의 ?city= 가 우선, 없으면 마지막에 고른 도시
   // 설정에서 기본 도시를 정했으면 마지막 도시보다 먼저 쓴다
-  var CITY_KEY = 'diorama-city', HOME_KEY = 'diorama-home', LANG_KEY = 'diorama-lang', PREVIEW_KEY = 'diorama-preview';
+  var CITY_KEY = 'diorama-city', HOME_KEY = 'diorama-home', LANG_KEY = 'diorama-lang', PREVIEW_KEY = 'diorama-preview', SIZE_KEY = 'diorama-size';
   function get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } } // 사생활 보호 모드에서는 저장되지 않는다
   function put(key, v) { try { localStorage.setItem(key, v); } catch (e) { /* 사생활 보호 모드 */ } }
   var city = Cities.seoul;
@@ -33,14 +33,14 @@
     '한국': 'Korea', '일본': 'Japan', '미국': 'USA', '영국': 'UK', '프랑스': 'France', '체코': 'Czechia', '헝가리': 'Hungary', '스위스': 'Switzerland', '호주': 'Australia', '피지': 'Fiji',
     '날씨': 'Weather', '계절': 'Season', '시간': 'Time', '봄': 'Spring', '여름': 'Summer', '가을': 'Autumn', '겨울': 'Winter', '일출': 'Sunrise', '낮': 'Day', '일몰': 'Sunset', '밤': 'Night',
     '실제 날씨로 돌아가기': 'Back to live weather', '미리보기': 'Preview', '새로고침': 'Refresh', '자동 회전': 'Auto-rotate', '도시 선택': 'Choose a city', '주간 예보': '7-day forecast',
-    '설정': 'Settings', '언어': 'Language', '기본 도시': 'Default city', '미리보기 기능': 'Preview feature', '마지막에 본 도시': 'Last viewed city',
+    '설정': 'Settings', '언어': 'Language', '기본 도시': 'Default city', '테마': 'Theme', '글자 크기': 'Text size', '작게': 'Small', '기본': 'Default', '크게': 'Large', '아주 크게': 'Extra large', '미리보기 기능': 'Preview feature', '마지막에 본 도시': 'Last viewed city',
     '미리보기 화면입니다': 'Showing a preview', '업데이트 중': 'Updating', '연결 안 됨': 'Offline', '날씨를 불러오는 중': 'Loading weather', '날씨를 불러오지 못했습니다': 'Could not load the weather',
     '이 브라우저에서 WebGL을 사용할 수 없어 디오라마를 표시하지 못합니다.': 'The diorama needs WebGL, which this browser does not support.'
   };
   function L(ko) { return lang === 'en' && EN[ko] || ko; }
   function english(c) { return c.plate.toLowerCase().replace(/(^| )[a-z]/g, function (m) { return m.toUpperCase(); }); }
   function cityName(c) { return lang === 'en' ? english(c) : c.name; }
-  var weather = null, air = null, live = false;
+  var weather = null, air = null, live = false, theme = Themes.current;
 
   /* ---- 렌더러 ---- */
   // 홈 화면에서 실행하면 상태 표시줄이 화면 위에 겹친다
@@ -70,7 +70,16 @@
     scene.background = new T.Color();
     scene.add(back, showcase, clouds.group, bolt.mesh, rain, snow, drift, wind, fog, sol, moon);
 
-    var model = null, built = '';
+    var model = null, built = '', decor = null;
+    // 테마의 3D 장식. { group, update(시간, 간격, 상태), city(도시 id) }
+    function setTheme(t) {
+      theme = t;
+      if (decor) { scene.remove(decor.group); decor.group.traverse(function (o) { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); }
+      decor = t.decor ? t.decor() : null;
+      if (decor) scene.add(decor.group);
+      if (model) dress();
+    }
+    function dress() { showcase.setPlate(city.plate, theme.base || city.base); if (decor && decor.city) decor.city(city.id); }
     function buildCity(month) {
       if (city.id + month === built) return;
       if (model) {
@@ -78,7 +87,7 @@
         model.group.traverse(function (o) { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
       }
       model = city.build(month); built = city.id + month; scene.add(model.group);
-      showcase.setPlate(city.plate, city.base); clouds.setStyle(city.country === '한국');
+      dress(); clouds.setStyle(city.country === '한국');
       drift.material.uniforms.uColor.value.set(model.flora.fall || model.flora.leaf[0]);
     }
 
@@ -140,22 +149,17 @@
       // 조명은 앞면이 보이도록 남쪽에서 비춘다
       sun.position.set((noon ? Math.cos(ang) : -0.5) * 11, 7 + (noon ? Math.sin(ang) * 6 : 4), 9);
       renderer.shadowMap.needsUpdate = true;
-      document.body.className = target.day < 0.45 ? 'dark' : '';
+      document.body.className = theme.dark || target.day < 0.45 ? 'dark' : ''; // theme.dark: 배경이 항상 어두운 테마
       pageTo.set(pageColor(w));
       if (!now) { now = {}; scene.background.copy(pageTo); for (n in target) now[n] = target[n]; U.uWind.value.set(windTo[0], windTo[1]); }
       drawUI(w);
     }
 
     /* ---- 색 ---- */
-    // 큐브 뒤의 단색 배경 [낮, 밤]. 큐브 속 하늘과 다른 계열로 골라 윤곽이 드러나게 한다
-    var PAGE = {
-      clear: ['#fdf5df', '#434874'], partly: ['#faf3e4', '#454d71'], overcast: ['#eeebe4', '#474c59'], fog: ['#f2f0eb', '#50535e'],
-      drizzle: ['#dce8e9', '#3b5058'], rain: ['#d2e1e5', '#364c56'], thunder: ['#dcd8e8', '#423f5f'], snow: ['#edf4f9', '#4a5b7e']
-    }, DAWN = '#fbe8e2', DUSK = '#f5e2ea';
     function pageColor(w) {
-      var p = PAGE[w.kind];
+      var p = theme.page[w.kind];
       if (target.day < 0.45) return p[1]; // 글자색(body.dark)과 같은 기준으로 바꿔 항상 읽히게 한다
-      return target.gold > 0.35 && !target.gray ? (w.hour < 12 ? DAWN : DUSK) : p[0];
+      return target.gold > 0.35 && !target.gray ? (w.hour < 12 ? theme.dawn : theme.dusk) : p[0];
     }
     function C(h) { return new T.Color(h); }
     // 순서: 낮, 흐림, 일출몰, 밤, 흐린 밤
@@ -173,14 +177,24 @@
     /* ---- 카메라 ---- */
     var W = 1, H = 1, spin = 0, vel = 0, dragging = false, lastX = 0;
     var SPIN_KEY = 'diorama-spin', auto = get(SPIN_KEY) === '1', turn = 0; // turn: 자동 회전 속도(rad/s)
+    var SIZES = { small: ['작게', 0.9], normal: ['기본', 1], large: ['크게', 1.1], xlarge: ['아주 크게', 1.2] }, textSize = SIZES.hasOwnProperty(get(SIZE_KEY)) ? get(SIZE_KEY) : 'normal';
     function limit(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
     function resize() {
       W = window.innerWidth; H = window.innerHeight;
       var wide = W >= H, phone = !wide && W <= 600, tan = Math.tan(camera.fov * Math.PI / 360), bar = navigator.standalone ? 20 : 0;
       // 글자는 창 크기에 비례하고(css의 rem), 큐브는 글자를 뺀 나머지 영역을 채운다
       var s = wide ? limit(Math.min(W / 1024, H / 690), 0.8, 1.6) : phone ? limit(Math.min(W / 390, H / 760), 0.85, 1.2) : limit(Math.min(W / 768, H / 940), 0.8, 1.6);
+      // 설정의 글자 크기. 폰은 폭이 모자라 키우지 않고, 낮은 창에서는 왼쪽 카드가 화면을 넘지 않는 만큼만 키운다
+      var size = SIZES[textSize][1], stack;
+      if (phone) size = Math.min(size, 1);
+      if (wide) size = Math.min(size, Math.max(1, (H * 0.96 - bar - 8) / ((H <= 480 ? 470 : 550) * s)));
+      s *= size; stack = !wide && !phone && size > 1;
+      document.documentElement.classList.toggle('stack', stack);
       document.documentElement.style.fontSize = 16 * s + 'px';
       var x0 = wide ? 236 * s : 0, x1 = wide ? W - 215 * s : W, y0 = bar + (wide ? 28 : phone ? 280 : 258) * s, y1 = H - 12 - (wide ? 92 : phone ? 232 : 92) * s;
+      var room = theme.room; // 테마가 글자를 키우면 그만큼 큐브 자리를 옮긴다
+      if (room) { y0 += H * room.top + (wide ? 0 : room.card * s); if (wide) x0 += room.left * s; }
+      if (stack) y0 += 135 * s;
       // 회전과 원근을 포함한 큐브의 폭은 19.4, 높이는 17
       var unit = Math.max(3, Math.min((x1 - x0) / 19.4, (y1 - y0) / 17)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, D = H / unit / 2 / tan + 2;
       renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
@@ -272,6 +286,8 @@
       fog.amount.value = now.fog;
       showcase.label.material.opacity = 0.85 + 0.15 * day;
 
+      if (decor) decor.update(time, dt, { day: day, px: view.px * view.zoom });
+
       turn += ((auto ? 0.07 : 0) - turn) * e; // 한 바퀴에 약 90초
       if (!pinch && view.zoom + Math.abs(view.x) + Math.abs(view.y) !== 1 && time - wheelAt > 0.6) {
         var ease = Math.exp(-dt * 7);
@@ -316,12 +332,14 @@
       snow: HIGH + '<path d="M8 18v.01M12 18v.01M16 18v.01M10 21v.01M14 21v.01"/>',
       fog: HIGH + '<path d="M6 18h12M8 21h8"/>'
     };
-    var EMOJI = { clear: '☀️', partly: '⛅', overcast: '☁️', drizzle: '🌦️', rain: '🌧️', thunder: '⛈️', snow: '🌨️', fog: '🌫️' };
-    function emoji(w) {
+    ICON.partlyNight = FULL;
+    function icon(k) { return theme.icons && theme.icons[k] || ICON[k]; }
+    // 현재 날씨의 큰 그림은 테마가 정한다. 돌려주는 값은 theme.weather의 이름
+    function picture(w) {
       var night = w.hour < w.sunrise - 0.3 || w.hour > w.sunset + 0.3; // 장면의 해가 사라지는 때와 맞춘다
-      if (w.kind === 'clear') return night ? '🌙' : w.label === '대체로 맑음' ? '🌤️' : EMOJI.clear;
-      if (w.label === LABEL.windy) return '🌬️';
-      return night && w.kind === 'partly' ? EMOJI.overcast : night && w.kind === 'drizzle' ? EMOJI.rain : EMOJI[w.kind];
+      if (w.kind === 'clear') return night ? 'night' : w.label === '대체로 맑음' ? 'mostly' : 'clear';
+      if (w.label === LABEL.windy) return 'windy';
+      return night && w.kind === 'partly' ? 'overcast' : night && w.kind === 'drizzle' ? 'rain' : w.kind;
     }
     var DIRS = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
     function deg(v) { return (Math.round(v) || 0) + '°'; }
@@ -347,12 +365,12 @@
         var h = a.time && +a.time.slice(11, 13), when = '';
         if (a.time) when = a.time.slice(0, 13) <= t.slice(0, 13) ? L('지금') : (a.time.slice(0, 10) > t.slice(0, 10) ? L('내일') + ' ' : '') + (lang === 'en' ? h + ':00' : h + '시부터');
         // 영어로 강풍은 'Windy'라서 특보 이름은 따로 쓴다
-        return '<li><i style="background:' + (a.level === 2 ? DOT[3] : DOT[2]) + '"></i>' + (lang === 'en' ? (a.type === '강풍' ? 'Strong wind' : L(a.type)) + ' ' : a.type) + L(a.level === 2 ? '경보' : '주의보') + (when ? '<span>' + when + '</span>' : '') + '</li>';
+        return '<li class="on"><i style="background:' + (a.level === 2 ? DOT[3] : DOT[2]) + '"></i>' + (lang === 'en' ? (a.type === '강풍' ? 'Strong wind' : L(a.type)) + ' ' : a.type) + L(a.level === 2 ? '경보' : '주의보') + (when ? '<span>' + when + '</span>' : '') + '</li>';
       }).join('');
     }
     function weekRow(d, today) {
       var p = d.date.split('-'), wd = new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).getUTCDay();
-      return '<li><span>' + L(d.date === today ? '오늘' : DAYS[wd]) + '</span><svg viewBox="0 0 24 24" role="img" aria-label="' + L(d.label) + '">' + ICON[d.kind] + '</svg><em>' +
+      return '<li><span>' + L(d.date === today ? '오늘' : DAYS[wd]) + '</span><svg viewBox="0 0 24 24" role="img" aria-label="' + L(d.label) + '">' + icon(d.kind) + '</svg><em>' +
         (typeof d.pop === 'number' ? d.pop + '%' : '') + '</em><b>' + deg(d.hi) + '</b><small>/</small><u>' + deg(d.lo) + '</u></li>';
     }
     // 남반구에서는 같은 계절이 반년 뒤에 온다
@@ -363,15 +381,17 @@
     function drawUI(w) {
       var p = isPreview(), s = '';
       $('city').textContent = cityName(city); $('cityEn').textContent = lang === 'en' ? '' : english(city); document.title = L('날씨 디오라마') + ' · ' + cityName(city); $('clock').textContent = preview.hour ? hm(new Date(w.hour * 3600000)) : hm(cityTime());
-      if (weather || p) { $('temp').textContent = deg(w.temp); $('emoji').textContent = emoji(w); $('cond').textContent = L(w.label || LABEL[w.kind]); }
-      $('detail').hidden = $('alert').hidden = !weather || p;
+      if (weather || p) { $('temp').textContent = deg(w.temp); $('emoji').innerHTML = theme.weather[picture(w)]; $('cond').textContent = L(w.label || LABEL[w.kind]); }
+      $('detail').hidden = $('alert').hidden = !weather || p; $('card').className = !weather || p ? 'bare' : '';
       $('hours').style.visibility = $('week').style.visibility = weather && !p ? 'visible' : 'hidden';
       if (weather) {
         $('hilo').textContent = deg(w.hi) + ' / ' + deg(w.lo); $('feels').textContent = deg(w.feels);
         $('wind').textContent = L(DIRS[Math.round(w.windDir / 45) % 8]) + (lang === 'en' ? ' ' : '풍 ') + w.wind.toFixed(1) + ' m/s'; $('humid').textContent = Math.round(w.humidity) + '%';
+        var at = $('hours').scrollLeft; // 옆으로 밀어 둔 자리를 지킨다
         $('hours').innerHTML = w.hours.map(function (h) {
-          return '<li><span>' + h.hour + (lang === 'en' ? ':00' : '시') + '</span><svg viewBox="0 0 24 24">' + ICON[h.kind === 'clear' && !h.day ? 'night' : h.kind] + '</svg><b>' + deg(h.temp) + '</b></li>';
+          return '<li><span>' + h.hour + (lang === 'en' ? ':00' : '시') + '</span><svg viewBox="0 0 24 24">' + icon(h.kind === 'clear' && !h.day ? 'night' : h.kind === 'partly' && !h.day ? 'partlyNight' : h.kind) + '</svg><b>' + deg(h.temp) + '</b></li>';
         }).join('');
+        $('hours').scrollLeft = at;
         var today = cityTime().toISOString().slice(0, 10);
         $('week').innerHTML = (weather.days || []).filter(function (d) { return d.date >= today; }).map(function (d) { return weekRow(d, today); }).join('');
         $('alerts').innerHTML = alertRows();
@@ -399,7 +419,7 @@
     function choose(id) {
       if (+preview.month && !city.south !== !Cities[id].south) preview.month = halfYear(preview.month); // 고른 계절을 유지한다
       city = Cities[id]; tab = city.continent; weather = Weather.cached(city); air = null; live = true; now = null; // 전환 애니메이션 없이 바로 새 도시 날씨로
-      put(CITY_KEY, id);
+      put(CITY_KEY, id); $('hours').scrollLeft = 0;
       if (query.city) { // 새로고침했을 때 주소의 도시로 되돌아가지 않도록
         delete query.city;
         var rest = Object.keys(query).map(function (k) { return k + '=' + query[k]; }).join('&');
@@ -469,6 +489,7 @@
     };
     drawSpin();
     $('btnRefresh').onclick = refresh;
+    $('hours').addEventListener('wheel', function (e) { if (!e.deltaX) this.scrollLeft += e.deltaY; }); // PC의 세로 휠로도 옆으로 민다
     $('btnPreview').onclick = function () { showSettings(false); $('panel').hidden = !$('panel').hidden; };
 
     /* ---- 설정 ---- */
@@ -481,6 +502,8 @@
         html += '<option value="' + id + '">' + cityName(c) + '</option>';
       });
       $('home').innerHTML = html + '</optgroup>'; $('home').value = Cities.hasOwnProperty(get(HOME_KEY)) ? get(HOME_KEY) : '';
+      $('theme').innerHTML = Themes.list().map(function (t) { return '<option value="' + t.id + '">' + (lang === 'en' ? t.nameEn : t.name) + '</option>'; }).join(''); $('theme').value = theme.id;
+      $('size').innerHTML = Object.keys(SIZES).map(function (k) { return '<option value="' + k + '">' + L(SIZES[k][0]) + '</option>'; }).join(''); $('size').value = textSize;
       $('swPreview').setAttribute('aria-checked', canPreview); $('btnPreview').hidden = !canPreview;
       [].forEach.call($('langs').children, function (b) {
         var on = b.getAttribute('data-lang') === lang; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on);
@@ -500,6 +523,8 @@
       lang = v; put(LANG_KEY, v); drawLanguage(); apply();
     });
     $('home').onchange = function () { put(HOME_KEY, this.value); };
+    $('size').onchange = function () { textSize = this.value; put(SIZE_KEY, textSize); resize(); };
+    $('theme').onchange = function () { setTheme(Themes.choose(this.value)); resize(); apply(); scene.background.copy(pageTo); };
     $('swPreview').onclick = function () {
       canPreview = !canPreview; put(PREVIEW_KEY, canPreview ? '1' : '0');
       if (!canPreview) { preview = {}; $('panel').hidden = true; apply(); }
@@ -516,7 +541,7 @@
     });
 
     weather = Weather.cached(city); live = true;
-    drawLanguage(); resize(); apply(); refresh();
+    setTheme(theme); drawLanguage(); resize(); apply(); refresh();
     setInterval(refresh, REFRESH);
     setInterval(apply, 60000); // 시계와 해 위치
     document.addEventListener('visibilitychange', function () {

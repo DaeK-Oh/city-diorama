@@ -1,0 +1,5 @@
+/* 기본 v1.0의 색. 백업이므로 고치지 않는다 */
+[data-theme~="default-v1.0"] { --void: #dfe8ec; --sheet: #fff; --sheet-ink: #22303a; --sheet-line: #e3e8eb; --field: #fff; --field-line: #b9c3ca;
+  --pick: #22303a; --pick-ink: #fff; --accent: #2f8fe0; --on: #2f7fc8; --on-ink: #fff; --off: rgba(110,125,138,.55); --knob: #fff; }
+[data-theme~="default-v1.0"] body { --ink: #22303a; --line: rgba(34,48,58,.28); }
+[data-theme~="default-v1.0"] body.dark { --ink: #eef2f8; --line: rgba(238,242,248,.38); }
