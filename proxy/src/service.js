@@ -103,6 +103,7 @@ export class Service {
     (this.airTried = this.airTried || {})[id] = now;
     for (let i = 0; i < city.stations.length; i++) {
       const a = await this.attempt(name + ':' + i, 'air', 20 * MIN, () => sources.air(this.fetcher, this.key, city.stations[i]));
+      if (!a && (this.blocked[name + ':' + i] || {}).code === 'NETWORK') this.airTried[id] = now - 19 * MIN; // 연결만 실패했으면 1분 뒤에 다시
       if (!fresh(a)) continue;
       if (!rec || a.dataTime >= rec.dataTime) {
         rec = { ...a, fallback: i > 0 || !!city.nearby };

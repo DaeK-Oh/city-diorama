@@ -98,7 +98,7 @@
   function kmaDue(city, force) {
     var k = kma(city), a = read(AIRKOREA + city.id), want = latest(Date.now()), key = KMA + city.id;
     if (!k || ['ncst', 'fcst', 'vilage'].some(function (n) { return !k.base[n] || k.base[n] < want[n]; })) return force || waited(key, 3 * MIN);
-    return (!a || a.dataTime < want.air) && waited(key, force ? MIN : 15 * MIN);
+    return (!a || a.dataTime < want.air) && waited(key, force ? MIN : cachedAir(city) ? 15 * MIN : 3 * MIN);
   }
   // 특보 추정은 3시간이 지나면 '정보 없음'이 되므로 그보다 조금 먼저 받는다
   function meteoDue(city, force) {

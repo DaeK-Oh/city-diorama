@@ -65,6 +65,14 @@ test('연결이 한 번 멈추면 바로 다시 시도한다', async () => {
   assert.equal((await service.weather('seoul')).stale, false); assert.equal(p.count('ncst'), 2);
 });
 
+test('미세먼지 연결만 실패하면 1분 뒤에 다시 시도한다', async () => {
+  let broken = true;
+  const { service, clock } = setup('2026-12-30T09:20', (k) => k === 'air' && broken ? down() : null);
+  assert.equal((await service.weather('goseong')).air, null);
+  broken = false; clock.now += MIN + 1;
+  assert.equal((await service.weather('goseong')).air.station, '고성읍');
+});
+
 test('발표가 늦으면 앞 발표분을 쓰고 2분 동안 되풀이하지 않는다', async () => {
   const { service, p } = setup('2026-12-30T09:10', (k, q) => k === 'ncst' && q.base_time === '0900' ? noData() : null);
   assert.equal((await service.weather('seoul')).base.ncst, '2026-12-30T08:00');
