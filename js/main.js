@@ -35,6 +35,7 @@
     '구름 많음': 'Mostly cloudy', '비 또는 눈': 'Rain or snow', '갱신 지연': 'Delayed', '측정소': 'Station', '인근': 'nearby',
     '날씨: 기상청 · 미세먼지: 한국환경공단 에어코리아 · 해외/주간: Open-Meteo (CC BY 4.0)': 'Weather: KMA · Air: AirKorea (K-eco) · Overseas/weekly: Open-Meteo (CC BY 4.0)',
     '날씨: Open-Meteo (CC BY 4.0) · 미세먼지: CAMS 추정': 'Weather: Open-Meteo (CC BY 4.0) · Air: CAMS estimate',
+    '출처': 'Source', '기상청': 'KMA', '에어코리아': 'AirKorea', '어제와 비슷': 'Same as yesterday',
     '실제 날씨로 돌아가기': 'Back to live weather', '미리보기': 'Preview', '새로고침': 'Refresh', '자동 회전': 'Auto-rotate', '도시 선택': 'Choose a city', '주간 예보': '7-day forecast',
     '설정': 'Settings', '언어': 'Language', '기본 도시': 'Default city', '테마': 'Theme', '글자 크기': 'Text size', '작게': 'Small', '기본': 'Default', '크게': 'Large', '아주 크게': 'Extra large', '미리보기 기능': 'Preview feature', '마지막에 본 도시': 'Last viewed city',
     '미리보기 화면입니다': 'Showing a preview', '업데이트 중': 'Updating', '연결 안 됨': 'Offline', '날씨를 불러오는 중': 'Loading weather', '날씨를 불러오지 못했습니다': 'Could not load the weather',
@@ -153,9 +154,10 @@
       sun.position.set((noon ? Math.cos(ang) : -0.5) * 11, 7 + (noon ? Math.sin(ang) * 6 : 4), 9);
       renderer.shadowMap.needsUpdate = true;
       document.body.className = theme.dark || target.day < 0.45 ? 'dark' : ''; // theme.dark: 배경이 항상 어두운 테마
-      pageTo.set(pageColor(w));
+      pageTo.set(pageColor(w)); document.documentElement.style.setProperty('--void', pageColor(w)); // 캔버스가 닿지 않는 가장자리도 같은 색으로
       if (!now) { now = {}; scene.background.copy(pageTo); for (n in target) now[n] = target[n]; U.uWind.value.set(windTo[0], windTo[1]); }
       drawUI(w);
+      if (String(gap()) !== fitted) resize(); // 특보가 늘거나 줄어 카드 높이가 바뀌었을 때
     }
 
     /* ---- 색 ---- */
@@ -182,22 +184,41 @@
     var SPIN_KEY = 'diorama-spin', auto = get(SPIN_KEY) === '1', turn = 0; // turn: 자동 회전 속도(rad/s)
     var SIZES = { small: ['작게', 0.9], normal: ['기본', 1], large: ['크게', 1.1], xlarge: ['아주 크게', 1.2] }, textSize = SIZES.hasOwnProperty(get(SIZE_KEY)) ? get(SIZE_KEY) : 'normal';
     function limit(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    /* 홈 화면에서 실행한 최신 iPhone은 상태 표시줄 높이만큼 창 높이를 짧게 알려 줘 화면 아래가 빈다.
+       화면 전체 높이와의 차이가 그 정도일 때만 채운다(분할 화면은 건드리지 않는다) */
+    function fullHeight() {
+      var w = window.innerWidth, h = window.innerHeight, sw = screen.width, sh = screen.height, full = w === sw ? sh : w === sh ? sw : h;
+      return navigator.standalone && full > h && full - h < 100 ? full : h;
+    }
+    // 폰은 카드와 시간별 날씨 사이를 재서 큐브를 채운다. 내용이 없을 때는 0
+    function gap() {
+      if (W >= H || W > 600 || $('detail').hidden) return 0;
+      return [Math.round($('card').getBoundingClientRect().bottom), Math.round($('hours').getBoundingClientRect().top)];
+    }
+    var fitted = '0';
     function resize() {
-      W = window.innerWidth; H = window.innerHeight;
-      var wide = W >= H, phone = !wide && W <= 600, tan = Math.tan(camera.fov * Math.PI / 360), bar = navigator.standalone ? 20 : 0;
+      W = window.innerWidth; H = fullHeight();
+      var root = document.documentElement, short = H - window.innerHeight, safe = getComputedStyle($('safe')), room = theme.room; // 테마가 글자를 키우면 그만큼 큐브 자리를 옮긴다
+      root.style.height = document.body.style.height = short ? H + 'px' : '';
+      var wide = W >= H, phone = !wide && W <= 600, tan = Math.tan(camera.fov * Math.PI / 360);
+      var bar = Math.max(navigator.standalone ? 20 : 0, parseFloat(safe.paddingTop) || 0), foot = Math.max(0, (parseFloat(safe.paddingBottom) || 0) - 14);
+      // 노치가 있는 기기는 상태 표시줄 아래 36px까지 뿌옇게 번진다. 테마가 비운 위 여백으로 모자라는 만큼 더 내린다
+      if (bar > 20) bar += Math.max(0, 36 - (room ? H * room.top : 0));
+      root.style.setProperty('--top', bar + 'px'); root.style.setProperty('--foot', foot + 'px'); root.style.setProperty('--foot-fixed', foot - short + 'px');
       // 글자는 창 크기에 비례하고(css의 rem), 큐브는 글자를 뺀 나머지 영역을 채운다
       var s = wide ? limit(Math.min(W / 1024, H / 690), 0.8, 1.6) : phone ? limit(Math.min(W / 390, H / 760), 0.85, 1.2) : limit(Math.min(W / 768, H / 940), 0.8, 1.6);
       // 설정의 글자 크기. 폰은 폭이 모자라 키우지 않고, 낮은 창에서는 왼쪽 카드가 화면을 넘지 않는 만큼만 키운다
       var size = SIZES[textSize][1], stack;
       if (phone) size = Math.min(size, 1);
-      if (wide) size = Math.min(size, Math.max(1, (H * 0.96 - bar - 8) / ((H <= 480 ? 470 : 550) * s)));
+      if (wide) size = Math.min(size, Math.max(1, (H * 0.96 - bar - 8) / ((H <= 480 ? 470 : 620) * s)));
       s *= size; stack = !wide && !phone && size > 1;
       document.documentElement.classList.toggle('stack', stack);
       document.documentElement.style.fontSize = 16 * s + 'px';
-      var x0 = wide ? 236 * s : 0, x1 = wide ? W - 215 * s : W, y0 = bar + (wide ? 28 : phone ? 280 : 258) * s, y1 = H - 12 - (wide ? 92 : phone ? 232 : 92) * s;
-      var room = theme.room; // 테마가 글자를 키우면 그만큼 큐브 자리를 옮긴다
+      var x0 = wide ? 236 * s : 0, x1 = wide ? W - 215 * s : W, y0 = bar + (wide ? 28 : phone ? 280 : 258) * s, y1 = H - 12 - foot - (wide ? 92 : phone ? 232 : 112) * s;
       if (room) { y0 += H * room.top + (wide ? 0 : room.card * s); if (wide) x0 += room.left * s; }
       if (stack) y0 += 135 * s;
+      var g = gap(); fitted = String(g);
+      if (g) { y0 = g[0] + 14; y1 = g[1] - 10; }
       // 회전과 원근을 포함한 큐브의 폭은 19.4, 높이는 17
       var unit = Math.max(3, Math.min((x1 - x0) / 19.4, (y1 - y0) / 17)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, D = H / unit / 2 / tan + 2;
       renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
@@ -211,7 +232,7 @@
       camera.setViewOffset(W, H, W / 2 - view.cx - view.x, H / 2 - view.cy - view.y, W, H);
       snow.material.uniforms.uPx.value = drift.material.uniforms.uPx.value = view.px * view.zoom;
       var o = (1 - 0.9 * clamp01((view.zoom - 1) / 0.4)).toFixed(2); // 커진 큐브와 글자가 겹쳐 보이지 않게
-      if (o !== view.o) { view.o = o; ['now', 'week', 'hours'].forEach(function (id) { $(id).style.opacity = o; }); }
+      if (o !== view.o) { view.o = o; ['now', 'week', 'hours', 'credits'].forEach(function (id) { $(id).style.opacity = o; }); }
     }
     function zoomTo(z, x, y, ax, ay) { // 큐브 위의 점 a가 화면의 (x, y)에 오게 한다
       view.zoom = limit(z, 1, ZOOM_MAX); view.x = x - ax * view.zoom - view.cx; view.y = y - ay * view.zoom - view.cy; frame();
@@ -410,6 +431,11 @@
         s = (live ? '' : L('연결 안 됨') + ' · ') + s;
       }
       drawAir();
+      var d = weather && typeof w.diff === 'number' ? Math.round(w.diff) || 0 : null;
+      $('diff').hidden = p || d === null;
+      if (d !== null) $('diff').textContent = !d ? L('어제와 비슷') : lang === 'en' ? Math.abs(d) + '° ' + (d > 0 ? 'warmer' : 'colder') + ' than yesterday' : '어제보다 ' + Math.abs(d) + '° ' + (d > 0 ? '높음' : '낮음');
+      $('credits').hidden = p || !weather;
+      if (weather) $('credits').textContent = L('출처') + ': ' + (weather.source === 'kma' ? [L('기상청'), L('에어코리아'), 'Open-Meteo'] : Weather.korean(city) ? ['Open-Meteo', L('에어코리아')] : ['Open-Meteo', 'CAMS']).join(' · ');
       $('status').textContent = p ? L('미리보기 화면입니다') : s;
       [].forEach.call(document.querySelectorAll('.row button[data-v]'), function (b) {
         b.className = String(preview[b.parentNode.getAttribute('data-key')]) === value(b) ? 'on' : '';
@@ -417,13 +443,13 @@
     }
 
     // force: 사용자가 직접 누르거나 도시를 골랐을 때. 새 발표분이 없으면 이때도 저장된 값을 쓴다
-    var turn = 0;
+    var asked = 0;
     function refresh(force) {
-      var mine = ++turn; // 뒤에 다른 요청이 시작되면 이 응답은 버린다
+      var mine = ++asked; // 뒤에 다른 요청이 시작되면 이 응답은 버린다
       $('status').textContent = L('업데이트 중');
-      Weather.loadAir(city, force, function () { if (mine === turn) drawAir(); });
+      Weather.loadAir(city, force, function () { if (mine === asked) drawAir(); });
       Weather.load(city, force, function (w, ok) {
-        if (mine !== turn) return;
+        if (mine !== asked) return;
         live = ok; if (w) weather = w;
         apply();
         if (!w && !isPreview()) $('cond').textContent = L('날씨를 불러오지 못했습니다');

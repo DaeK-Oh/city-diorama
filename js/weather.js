@@ -54,8 +54,20 @@
     return out.sort(function (a, b) { return b.level - a.level; });
   }
 
+  /* 어제(past_days=1)를 떼어 내고 시각별로 하루 전 같은 시각과의 기온 차이를 돌려준다. { 'YYYY-MM-DDTHH': 도 }
+     기상청 실황과 Open-Meteo는 기준 지점이 달라 섞어서 빼지 않고, 양쪽 모두 Open-Meteo 값으로 계산한다 */
+  function cutYesterday(j) {
+    var today = j.current.time.slice(0, 10), t = j.hourly.time, v = j.hourly.temperature_2m, out = {}, i, now = t.indexOf(j.current.time.slice(0, 13) + ':00');
+    for (i = Math.max(24, now - 6); i <= now + 12 && i < t.length; i++) if (typeof v[i] === 'number' && typeof v[i - 24] === 'number') out[t[i].slice(0, 13)] = v[i] - v[i - 24];
+    [[j.hourly, today + 'T00:00'], [j.daily, today]].forEach(function (p) {
+      var n = p[0].time.indexOf(p[1]), k;
+      if (n > 0) for (k in p[0]) p[0][k] = p[0][k].slice(n);
+    });
+    return out;
+  }
+
   function parse(j) {
-    var c = j.current, k = classify(c.weather_code), start = c.time.slice(0, 13), i0 = 0, hours = [], i;
+    var diffs = cutYesterday(j), c = j.current, k = classify(c.weather_code), start = c.time.slice(0, 13), i0 = 0, hours = [], i;
     for (i = 0; i < j.hourly.time.length; i++) if (j.hourly.time[i].slice(0, 13) === start) i0 = i;
     for (i = 1; i <= 8; i++) {
       var n = i0 + i * 3;
@@ -64,6 +76,7 @@
         kind: classify(j.hourly.weather_code[n])[0], day: j.hourly.is_day[n] === 1 });
     }
     return {
+      diffs: diffs, diff: diffs[start],
       kind: k[0], label: k[1], temp: c.temperature_2m, feels: c.apparent_temperature,
       humidity: c.relative_humidity_2m, cloud: c.cloud_cover / 100, precip: c.precipitation,
       wind: c.wind_speed_10m, windDir: c.wind_direction_10m, snowDepth: j.hourly.snow_depth[i0] || 0,
@@ -103,6 +116,7 @@
   // 특보 추정은 3시간이 지나면 '정보 없음'이 되므로 그보다 조금 먼저 받는다
   function meteoDue(city, force) {
     var w = read(KEY + city.id), key = KEY + city.id;
+    if (w && !w.diffs) w = null; // 어제 기온을 받지 않던 때에 저장한 값
     if (!korean(city)) return force || (!w || Date.now() - w.at > 10 * MIN) && waited(key, 10 * MIN);
     return (!w || Date.now() - w.at > (kma(city) ? 175 : 10) * MIN) && (force || waited(key, 10 * MIN));
   }
@@ -145,13 +159,19 @@
       t = kst(epoch(now.slice(0, 13) + ':00') + i * 3 * HOUR); h = at[t];
       if (h) hours.push({ hour: +t.slice(11, 13), temp: h.temp, kind: kmaKind(h.sky, h.pty, h.lgt, h.temp)[0], day: +t.slice(11, 13) >= rise && +t.slice(11, 13) < set });
     }
+    // 주간 예보의 오늘도 왼쪽 카드와 같은 기상청 값으로 맞춘다. 강수확률은 오늘 남은 시간 중 가장 높은 값
+    var today = now.slice(0, 10), pops = k.hours.filter(function (x) { return x.time.slice(0, 10) === today && x.time.slice(0, 13) >= now.slice(0, 13) && typeof x.pop === 'number'; }).map(function (x) { return x.pop; });
+    var week = (m ? m.days : []).map(function (d) {
+      return d.date === today ? { date: today, kind: kind[0], label: kind[1], hi: k.hi, lo: k.lo, pop: pops.length ? Math.max.apply(null, pops) : d.pop } : d;
+    });
     return {
+      diff: m && m.diffs ? m.diffs[k.base.ncst.slice(0, 13)] : undefined,
       source: 'kma', time: k.base.ncst, at: k.at, alertsAt: m ? m.at : 0,
       kind: kind[0], label: kind[1], temp: c.temp, feels: feels(c.temp, c.humidity, wind, +now.slice(5, 7)),
       humidity: c.humidity, cloud: c.sky === 1 ? 0.05 : c.sky === 3 ? 0.6 : 1, precip: c.precip1h || 0,
       wind: wind, windDir: c.windDir || 0, snowDepth: m ? m.snowDepth : 0,
       hi: k.hi, lo: k.lo, sunrise: rise, sunset: set, offset: KST / 1000,
-      hours: hours, days: m ? m.days : [], alerts: m ? m.alerts : null
+      hours: hours, days: week, alerts: m ? m.alerts : null
     };
   }
 
@@ -182,7 +202,7 @@
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
       '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m' +
       '&hourly=temperature_2m,weather_code,is_day,snow_depth,precipitation,snowfall,wind_speed_10m,wind_gusts_10m&daily=apparent_temperature_max,sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max' +
-      '&timezone=' + encodeURIComponent(city.tz) + '&forecast_days=7&wind_speed_unit=ms';
+      '&timezone=' + encodeURIComponent(city.tz) + '&forecast_days=7&past_days=1&wind_speed_unit=ms';
     request(KEY + city.id, url, function (j) { store(KEY + city.id, parse(j)); }, done);
   }
 

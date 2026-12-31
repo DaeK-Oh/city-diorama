@@ -25,8 +25,7 @@
 [data-theme~="default-v1.1"] #week em, [data-theme~="default-v1.1"] #week small, [data-theme~="default-v1.1"] #week u, [data-theme~="default-v1.1"] #status { opacity: var(--soft); }
 
 /* 맨 위에 화면 높이의 4%를 비운다. 큐브 자리는 theme.js의 room */
-[data-theme~="default-v1.1"] #now, [data-theme~="default-v1.1"] #cities, [data-theme~="default-v1.1"] #week, [data-theme~="default-v1.1"] #panel, [data-theme~="default-v1.1"] #settings, [data-theme~="default-v1.1"] #btnSettings, [data-theme~="default-v1.1"] footer { margin-top: 4vh; }
-[data-theme~="default-v1.1"].standalone #now, [data-theme~="default-v1.1"].standalone #cities, [data-theme~="default-v1.1"].standalone #week, [data-theme~="default-v1.1"].standalone #panel, [data-theme~="default-v1.1"].standalone #settings, [data-theme~="default-v1.1"].standalone #btnSettings, [data-theme~="default-v1.1"].standalone footer { margin-top: calc(20px + 4vh); }
+[data-theme~="default-v1.1"] #now, [data-theme~="default-v1.1"] #cities, [data-theme~="default-v1.1"] #week, [data-theme~="default-v1.1"] #panel, [data-theme~="default-v1.1"] #settings, [data-theme~="default-v1.1"] #btnSettings, [data-theme~="default-v1.1"] footer { margin-top: calc(var(--top, 0px) + 4vh); }
 @media (max-aspect-ratio: 999/1000) { [data-theme~="default-v1.1"]:lang(en) #detail { font-size: 1rem; } [data-theme~="default-v1.1"] #alert, [data-theme~="default-v1.1"] #alert li.on { font-size: 1rem; } [data-theme~="default-v1.1"] #alert li.on span { font-size: .9375rem; } [data-theme~="default-v1.1"] #alert small { font-size: .75rem; } } /* 특보 두 개까지 한 줄 */
 
 /* 날씨 그림: 가는 기온 숫자와 획 굵기를 맞춘다 */
@@ -61,7 +60,7 @@
   [data-theme~="default-v1.1"] #cities button:not(.on):hover, [data-theme~="default-v1.1"] .row button:not(.on):hover { background-color: rgba(34,48,58,.05); }
 }
 @media (min-aspect-ratio: 1/1) {
-  [data-theme~="default-v1.1"] #card { width: 17rem; }
+  [data-theme~="default-v1.1"] #card { width: 18.5rem; }
   /* 왼쪽 카드는 화면 아래에서 조금 위까지 채우고 남는 높이를 항목 사이에 나눈다. 미리보기처럼 상세가 없으면(bare) 늘리지 않는다 */
   [data-theme~="default-v1.1"] #now { bottom: 3.5rem; display: flex; flex-direction: column; align-items: flex-start; }
   [data-theme~="default-v1.1"] #place { flex: none; }
@@ -71,25 +70,28 @@
   [data-theme~="default-v1.1"] #detail div { display: flex; justify-content: space-between; align-items: center; margin: 0; } /* 값은 오른쪽 끝에 맞춘다 */
   [data-theme~="default-v1.1"] #temp { font-size: 5.5rem; }
   [data-theme~="default-v1.1"] #emoji { font-size: 3.5rem; }
-  [data-theme~="default-v1.1"] #cond { font-size: 1.75rem; }
-  [data-theme~="default-v1.1"] #detail { font-size: 1.1875rem; }
-  [data-theme~="default-v1.1"] #detail dt { width: auto; font-size: 1.125rem; }
+  [data-theme~="default-v1.1"] #cond { font-size: 1.875rem; }
+  [data-theme~="default-v1.1"] #diff { font-size: 1.1875rem; }
+  [data-theme~="default-v1.1"] #detail { font-size: 1.3125rem; }
+  [data-theme~="default-v1.1"] #detail dt { width: auto; font-size: 1.25rem; }
   [data-theme~="default-v1.1"] #detail svg { width: 1.3125rem; height: 1.3125rem; }
-  [data-theme~="default-v1.1"] #alert { font-size: 1.1875rem; }
+  [data-theme~="default-v1.1"] #alert { font-size: 1.25rem; }
   [data-theme~="default-v1.1"] #alert li.on { font-size: 1.25rem; }
   [data-theme~="default-v1.1"] #alert li.on span { font-size: 1.0625rem; }
-  [data-theme~="default-v1.1"] #alert small { font-size: .875rem; }
+  [data-theme~="default-v1.1"] #alert small { font-size: .9375rem; }
   [data-theme~="default-v1.1"]:lang(en) #alert li.on { font-size: 1.0625rem; }
   [data-theme~="default-v1.1"]:lang(en) #alert li.on span { font-size: .9375rem; }
   [data-theme~="default-v1.1"] #alert { margin-top: 0; padding-top: .625rem; border-top: 1px solid var(--line); }
   [data-theme~="default-v1.1"] #hours { left: calc(50% - 8.125rem); right: auto; width: 19rem; } /* 큐브 가운데에 맞춘다 */
 }
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) { [data-theme~="default-v1.1"] #now { bottom: .75rem; } [data-theme~="default-v1.1"] #temp { font-size: 4rem; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { [data-theme~="default-v1.1"] #now { bottom: .75rem; } [data-theme~="default-v1.1"] #temp { font-size: 4rem; } [data-theme~="default-v1.1"] #cond { font-size: 1.625rem; } [data-theme~="default-v1.1"] #detail { font-size: 1.125rem; margin-top: .25rem; padding: .125rem 0; } [data-theme~="default-v1.1"] #detail dt { font-size: 1.0625rem; } [data-theme~="default-v1.1"] #alert { font-size: 1.125rem; padding-top: .25rem; } }
 @media (max-aspect-ratio: 999/1000) and (min-width: 601px) { [data-theme~="default-v1.1"] #hours { left: calc(50% - 9.5rem); right: auto; width: 19rem; } }
 /* 시간별 날씨: 다섯 칸을 보여 주고 옆으로 밀어 여덟 칸까지. 여섯째 칸이 살짝 보여 더 있음을 알린다 */
 [data-theme~="default-v1.1"] #hours { padding-left: .5rem; padding-right: 0; justify-content: flex-start; pointer-events: auto; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 [data-theme~="default-v1.1"] #hours::-webkit-scrollbar { display: none; }
 [data-theme~="default-v1.1"] #hours li { flex: 0 0 18.5%; }
+[data-theme~="default-v1.1"] #hours li, [data-theme~="default-v1.1"] #week li { font-size: 1.0625rem; }
+[data-theme~="default-v1.1"] #week li:first-child span { font-size: 1rem; }
 /* 오른쪽 위 줄을 주간 날씨와 같은 폭으로 */
 @media (min-width: 601px) {
   [data-theme~="default-v1.1"] #week { width: 12.8125rem; }
@@ -106,12 +108,17 @@
   [data-theme~="default-v1.1"] #btnCity { font-size: 1.3125rem; }
   [data-theme~="default-v1.1"] #clock { font-size: 1.875rem; }
   [data-theme~="default-v1.1"]:lang(en) #clock { font-size: 1.625rem; margin-left: .5rem; }
-  [data-theme~="default-v1.1"] #cond { font-size: 1.1875rem; }
-  [data-theme~="default-v1.1"] #detail, [data-theme~="default-v1.1"] #alert { font-size: .875rem; }
+  [data-theme~="default-v1.1"] #cond { font-size: 1.375rem; }
+  [data-theme~="default-v1.1"] #diff { font-size: .9375rem; }
+  [data-theme~="default-v1.1"] #hours { bottom: 10.625rem; }
+  [data-theme~="default-v1.1"] #hours li { font-size: .9375rem; }
+  [data-theme~="default-v1.1"] #week li { font-size: 1rem; }
+  [data-theme~="default-v1.1"] #week b, [data-theme~="default-v1.1"] #week u, [data-theme~="default-v1.1"] #week small { font-size: .8125rem; }
+  [data-theme~="default-v1.1"] #detail, [data-theme~="default-v1.1"] #alert { font-size: .9375rem; }
   [data-theme~="default-v1.1"]:lang(en) #detail { font-size: .8125rem; }
-  [data-theme~="default-v1.1"] #detail dt { width: 5.875rem; }
+  [data-theme~="default-v1.1"] #detail dt { width: 6.25rem; }
   [data-theme~="default-v1.1"] #alert small { font-size: .75rem; }
-  [data-theme~="default-v1.1"] #panel, [data-theme~="default-v1.1"].standalone #panel { margin-top: 0; }
+  [data-theme~="default-v1.1"] #panel, [data-theme~="default-v1.1"] #week { margin-top: 0; }
   [data-theme~="default-v1.1"] #alert li.on { font-size: .875rem; line-height: 1.6; }
   [data-theme~="default-v1.1"] #alert li.on span { font-size: .8125rem; }
   [data-theme~="default-v1.1"] #btnPreview { bottom: .75rem; left: .75rem; }

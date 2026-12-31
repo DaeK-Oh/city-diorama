@@ -33,6 +33,9 @@ body { color: var(--ink); transition: color 1.5s; }
 #emoji { font-size: 3.25rem; line-height: 1; margin-left: .75rem; vertical-align: middle; }
 #temp { display: inline-block; vertical-align: middle; font-size: 5rem; line-height: 1.08; font-weight: 200; margin-left: -.3rem; letter-spacing: -.19rem; font-variant-numeric: tabular-nums; }
 #cond { font-size: 1.4375rem; font-weight: 500; }
+#diff { margin-top: .125rem; font-size: 1rem; opacity: .8; }
+#credits { position: absolute; right: 1.25rem; bottom: .75rem; font-size: .75rem; opacity: .72; pointer-events: none; white-space: nowrap; }
+#safe { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 #detail { margin-top: 1rem; font-size: .9375rem; }
 #detail div { margin-bottom: .45rem; }
 #detail dt { display: inline-block; width: 6.5rem; opacity: .72; }
@@ -119,7 +122,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   footer { right: 48px; top: 8px; }
   .icon, #btnSettings { width: 40px; }
   .icon { border-width: 4px 2px; }
-  #status { position: fixed; right: 1rem; bottom: 1rem; }
+  #status { position: fixed; right: 1rem; bottom: 1.625rem; }
+  #credits { right: 1rem; bottom: .5rem; }
   #btnPreview { position: fixed; left: .5rem; bottom: .25rem; }
   #panel { top: auto; bottom: 60px; }
   #now { left: .75rem; top: .75rem; }
@@ -156,7 +160,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 /* 세로 화면에서 글자를 크게 하면 기온과 상세를 옆으로 놓을 폭이 모자라 위아래로 쌓는다 (main.js가 stack을 붙인다) */
 .stack #main { display: flex; align-items: center; width: 100%; }
-.stack #cond { margin-left: 1rem; }
+.stack #cond, .stack #diff { margin-left: 1rem; }
 .stack #detail { flex: none; width: 100%; margin-top: .25rem; }
 .stack #hours { left: 20%; right: 20%; }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { /* 0.8배로 줄여도 세로가 모자란 창 */
@@ -164,5 +168,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   #card { margin-top: .375rem; padding-bottom: .375rem; } #alert { margin-top: .25rem; }
   #week { top: 4.625rem; } #week li { height: 2.125rem; line-height: 2.125rem; }
 }
-.standalone #now, .standalone #cities, .standalone #week, .standalone #panel, .standalone #settings, .standalone #btnSettings, .standalone footer { margin-top: 20px; }
-@media (max-aspect-ratio: 999/1000) and (max-width: 600px) { .standalone #panel { margin-top: 0; } }
+@media (max-aspect-ratio: 999/1000) and (min-width: 601px) { #hours { bottom: 2rem; } #credits { bottom: .5rem; } } /* 출처는 시간별 날씨 아래 줄에 */
+/* 상태 표시줄과 홈 막대를 피한다. 값은 main.js의 resize가 정한다. --foot-fixed: 창이 화면보다 짧게 잡힐 때 fixed 요소용 */
+#now, #cities, #week, #panel, #settings, #btnSettings, footer { margin-top: var(--top, 0px); }
+#now, #hours, #credits { margin-bottom: var(--foot, 0px); }
+@media (max-aspect-ratio: 999/1000) and (max-width: 600px) {
+  #panel { margin-top: 0; margin-bottom: var(--foot, 0px); }
+  #week { margin-top: 0; margin-bottom: var(--foot, 0px); }
+  #status, #btnPreview { margin-bottom: var(--foot-fixed, 0px); }
+}

@@ -27,7 +27,7 @@ function proxy(now, current = {}, extra = {}) {
 }
 
 function setup(iso, url = 'https://p.example/') {
-  const s = { now: at(iso), calls: [], fail: {}, hold: null, reply: proxy, saved: {} };
+  const s = { now: at(iso), calls: [], fail: {}, hold: null, reply: proxy, meteo, saved: {} };
   class FakeDate extends Date { constructor(...a) { a.length ? super(...a) : super(s.now); } static now() { return s.now; } }
   class XHR {
     open(m, u) { this.kind = u.startsWith('https://p.example/api/') ? 'kma' : /air-quality/.test(u) ? 'cams' : 'meteo'; }
@@ -36,7 +36,7 @@ function setup(iso, url = 'https://p.example/') {
       const run = () => {
         if (s.fail[this.kind]) return this.onerror();
         this.status = 200;
-        this.responseText = JSON.stringify(this.kind === 'kma' ? s.reply(s.now) : this.kind === 'meteo' ? meteo(s.now) : { current: { pm10: 9, pm2_5: 8 } });
+        this.responseText = JSON.stringify(this.kind === 'kma' ? s.reply(s.now) : this.kind === 'meteo' ? s.meteo(s.now) : { current: { pm10: 9, pm2_5: 8 } });
         this.onload();
       };
       s.hold ? s.hold.push(run) : run();
@@ -63,6 +63,25 @@ test('기상청 현재 날씨에 Open-Meteo 주간 예보를 붙인다', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(w.hours.map((h) => [h.hour, h.temp, h.day]))), [[12, 3, true], [15, 6, true], [18, 9, false], [21, 12, false], [0, 15, false], [3, 18, false], [6, 21, false], [9, 24, true]]);
   assert.equal(s.W.cachedAir(SEOUL).station, '중구');
   assert.ok(w.feels < -3.1 && w.feels > -8);
+});
+
+test('어제와의 기온 차이, 주간 예보의 오늘', () => {
+  // 어제는 10도, 오늘은 시각마다 1도씩 오른다. past_days=1이면 어제부터 온다
+  const past = (now) => {
+    const j = meteo(now), d0 = addHours(kst(now).slice(0, 10) + 'T00:00', -24);
+    for (const k in j.hourly) j.hourly[k] = [...j.hourly[k].slice(0, 24), ...j.hourly[k]];
+    for (const k in j.daily) j.daily[k] = [j.daily[k][0], ...j.daily[k]];
+    j.hourly.time = j.hourly.time.map((_, i) => addHours(d0, i)); j.daily.time = j.daily.time.map((_, i) => addHours(d0, i * 24).slice(0, 10));
+    j.hourly.temperature_2m = j.hourly.time.map((_, i) => i < 24 ? 10 : i - 24); j.daily.temperature_2m_max[0] = 99;
+    return j;
+  };
+  const s = setup('2026-12-30T09:20'); s.meteo = past;
+  let { w } = s.load(SEOUL);
+  assert.equal(w.diff, -1); // 09시 관측: 9도 - 10도
+  assert.equal(w.days.length, 7); assert.deepEqual([w.days[0].date, w.days[0].kind, w.days[0].hi, w.days[0].lo, w.days[1].hi], ['2026-12-30', 'clear', 5, -7, 21]);
+  w = s.load(TOKYO).w; assert.deepEqual([w.diff, w.hi, w.days.length, w.hours[0].hour, w.hours[0].temp], [-1, 21, 7, 12, 12]);
+  const key = 'diorama-weather-seoul', t = setup('2026-12-30T09:20'), old = JSON.parse(s.saved[key]); delete old.diffs; delete old.diff; t.saved[key] = JSON.stringify(old); // 예전 버전이 저장한 값
+  assert.equal(t.W.cached(SEOUL).diff, undefined); t.load(SEOUL); assert.ok(t.take().includes('meteo'));
 });
 
 test('새 발표분이 있는 것만 다시 부른다', () => {

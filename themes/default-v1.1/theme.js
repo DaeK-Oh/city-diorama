@@ -13,7 +13,7 @@
   Themes.define({
     id: 'default-v1.1', name: '기본 v1.1', nameEn: 'Default v1.1',
     page: Themes.get('default-v1.0').page, dawn: '#fbe8e2', dusk: '#f5e2ea',
-    room: { top: 0.04, left: 23, card: 26 }, // 큐브가 비켜 줄 자리: 위 여백(화면 높이의 비율), 가로 화면에서 넓어진 카드, 세로 화면에서 길어진 카드(기준 크기의 px)
+    room: { top: 0.04, left: 47, card: 40 }, // 큐브가 비켜 줄 자리: 위 여백(화면 높이의 비율), 가로 화면에서 넓어진 카드, 세로 화면에서 길어진 카드(기준 크기의 px)
     weather: {
       clear: svg(SUN),
       night: svg('<path' + FILL + ' d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>'),
