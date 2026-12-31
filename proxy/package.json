@@ -1,0 +1,13 @@
+{
+  "name": "city-diorama-weather-proxy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "devDependencies": {
+    "acorn": "^8.0.0"
+  }
+}

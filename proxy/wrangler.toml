@@ -1,0 +1,16 @@
+name = "city-diorama-weather"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+# 인증키는 여기에 적지 않는다: npx wrangler secret put DATA_GO_KR_KEY
+[vars]
+# 쉼표로 여러 개를 적을 수 있다. 경로 없이 출처만 쓴다
+ALLOWED_ORIGINS = "https://daek-oh.github.io"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

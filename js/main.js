@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var T = THREE, U = Kit.U, smooth = Kit.smooth, clamp01 = Kit.clamp01;
-  var REFRESH = 10 * 60 * 1000, FRAME = 1000 / 30;
+  var FRAME = 1000 / 30;
   var $ = function (id) { return document.getElementById(id); };
 
   // URL 옵션: ?weather=snow&month=1&hour=21  (hour: 0~24, sunrise, sunset)
@@ -32,6 +32,9 @@
     '아시아': 'Asia', '미주': 'Americas', '유럽': 'Europe', '오세아니아': 'Oceania',
     '한국': 'Korea', '일본': 'Japan', '미국': 'USA', '영국': 'UK', '프랑스': 'France', '체코': 'Czechia', '헝가리': 'Hungary', '스위스': 'Switzerland', '호주': 'Australia', '피지': 'Fiji',
     '날씨': 'Weather', '계절': 'Season', '시간': 'Time', '봄': 'Spring', '여름': 'Summer', '가을': 'Autumn', '겨울': 'Winter', '일출': 'Sunrise', '낮': 'Day', '일몰': 'Sunset', '밤': 'Night',
+    '구름 많음': 'Mostly cloudy', '비 또는 눈': 'Rain or snow', '갱신 지연': 'Delayed', '측정소': 'Station', '인근': 'nearby',
+    '날씨: 기상청 · 미세먼지: 한국환경공단 에어코리아 · 해외/주간: Open-Meteo (CC BY 4.0)': 'Weather: KMA · Air: AirKorea (K-eco) · Overseas/weekly: Open-Meteo (CC BY 4.0)',
+    '날씨: Open-Meteo (CC BY 4.0) · 미세먼지: CAMS 추정': 'Weather: Open-Meteo (CC BY 4.0) · Air: CAMS estimate',
     '실제 날씨로 돌아가기': 'Back to live weather', '미리보기': 'Preview', '새로고침': 'Refresh', '자동 회전': 'Auto-rotate', '도시 선택': 'Choose a city', '주간 예보': '7-day forecast',
     '설정': 'Settings', '언어': 'Language', '기본 도시': 'Default city', '테마': 'Theme', '글자 크기': 'Text size', '작게': 'Small', '기본': 'Default', '크게': 'Large', '아주 크게': 'Extra large', '미리보기 기능': 'Preview feature', '마지막에 본 도시': 'Last viewed city',
     '미리보기 화면입니다': 'Showing a preview', '업데이트 중': 'Updating', '연결 안 됨': 'Offline', '날씨를 불러오는 중': 'Loading weather', '날씨를 불러오지 못했습니다': 'Could not load the weather',
@@ -40,7 +43,7 @@
   function L(ko) { return lang === 'en' && EN[ko] || ko; }
   function english(c) { return c.plate.toLowerCase().replace(/(^| )[a-z]/g, function (m) { return m.toUpperCase(); }); }
   function cityName(c) { return lang === 'en' ? english(c) : c.name; }
-  var weather = null, air = null, live = false, theme = Themes.current;
+  var weather = null, live = false, theme = Themes.current;
 
   /* ---- 렌더러 ---- */
   // 홈 화면에서 실행하면 상태 표시줄이 화면 위에 겹친다
@@ -353,12 +356,15 @@
       return '<i style="background:' + DOT[g] + '"></i>' + L(GRADE[g]) + ' ' + v;
     }
     function drawAir() {
-      var a = Weather.cachedAir(city) || air || {};
+      var a = Weather.cachedAir(city) || {};
       $('pm10').innerHTML = dust(a.pm10, [30, 80, 150]); $('pm25').innerHTML = dust(a.pm25, [15, 35, 75]);
+      // 출처와 측정소는 설정 창에 적는다
+      $('source').textContent = L(window.DIORAMA_PROXY ? '날씨: 기상청 · 미세먼지: 한국환경공단 에어코리아 · 해외/주간: Open-Meteo (CC BY 4.0)' : '날씨: Open-Meteo (CC BY 4.0) · 미세먼지: CAMS 추정');
+      $('station').textContent = a.station ? L('미세먼지') + ' ' + L('측정소') + ': ' + a.station + (a.fallback ? ' (' + L('인근') + ')' : '') + ' ' + a.dataTime.slice(11) : '';
     }
     // 특보 기준에 드는 예보. 3시간 넘게 갱신하지 못했으면 '해당 없음'으로 오해하지 않도록 정보 없음으로 둔다
     function alertRows() {
-      if (!weather.alerts || Date.now() - weather.at > 3 * 3600000) return '<li>' + L('정보 없음') + '</li>';
+      if (!weather.alerts || Date.now() - weather.alertsAt > 3 * 3600000) return '<li>' + L('정보 없음') + '</li>';
       if (!weather.alerts.length) return '<li>' + L('해당 없음') + '</li>';
       var t = cityTime().toISOString();
       return weather.alerts.map(function (a) {
@@ -386,7 +392,7 @@
       $('hours').style.visibility = $('week').style.visibility = weather && !p ? 'visible' : 'hidden';
       if (weather) {
         $('hilo').textContent = deg(w.hi) + ' / ' + deg(w.lo); $('feels').textContent = deg(w.feels);
-        $('wind').textContent = L(DIRS[Math.round(w.windDir / 45) % 8]) + (lang === 'en' ? ' ' : '풍 ') + w.wind.toFixed(1) + ' m/s'; $('humid').textContent = Math.round(w.humidity) + '%';
+        $('wind').textContent = L(DIRS[Math.round(w.windDir / 45) % 8]) + (lang === 'en' ? ' ' : '풍 ') + w.wind.toFixed(1) + ' m/s'; $('humid').textContent = typeof w.humidity === 'number' ? Math.round(w.humidity) + '%' : '–';
         var at = $('hours').scrollLeft; // 옆으로 밀어 둔 자리를 지킨다
         $('hours').innerHTML = w.hours.map(function (h) {
           return '<li><span>' + h.hour + (lang === 'en' ? ':00' : '시') + '</span><svg viewBox="0 0 24 24">' + icon(h.kind === 'clear' && !h.day ? 'night' : h.kind === 'partly' && !h.day ? 'partlyNight' : h.kind) + '</svg><b>' + deg(h.temp) + '</b></li>';
@@ -395,30 +401,39 @@
         var today = cityTime().toISOString().slice(0, 10);
         $('week').innerHTML = (weather.days || []).filter(function (d) { return d.date >= today; }).map(function (d) { return weekRow(d, today); }).join('');
         $('alerts').innerHTML = alertRows();
-        drawAir();
-        s = hm(new Date(weather.at + weather.offset * 1000)); s = (live ? '' : L('연결 안 됨') + ' · ') + (lang === 'en' ? 'Updated ' + s : s + ' 업데이트');
+        if (weather.source === 'kma') { // 받은 때가 아니라 관측한 때를 적는다. 정상이면 관측 뒤 1시간 10분 안에 바뀐다
+          s = weather.time.slice(11); s = lang === 'en' ? 'Observed ' + s : s + ' 관측';
+          if (live && Date.now() - Date.parse(weather.time + ':00+09:00') > 100 * 60000) s = L('갱신 지연') + ' · ' + s;
+        } else {
+          s = hm(new Date(weather.at + weather.offset * 1000)); s = (weather.fallback ? 'Open-Meteo · ' : '') + (lang === 'en' ? 'Updated ' + s : s + ' 업데이트');
+        }
+        s = (live ? '' : L('연결 안 됨') + ' · ') + s;
       }
+      drawAir();
       $('status').textContent = p ? L('미리보기 화면입니다') : s;
       [].forEach.call(document.querySelectorAll('.row button[data-v]'), function (b) {
         b.className = String(preview[b.parentNode.getAttribute('data-key')]) === value(b) ? 'on' : '';
       });
     }
 
-    function refresh() {
+    // force: 사용자가 직접 누르거나 도시를 골랐을 때. 새 발표분이 없으면 이때도 저장된 값을 쓴다
+    var turn = 0;
+    function refresh(force) {
+      var mine = ++turn; // 뒤에 다른 요청이 시작되면 이 응답은 버린다
       $('status').textContent = L('업데이트 중');
-      var asked = city;
-      Weather.loadAir(asked, function (a) { if (asked === city) { if (a) air = a; drawAir(); } });
-      Weather.load(asked, function (w, ok) {
-        if (asked !== city) return; // 그사이 다른 도시로 바꿨다
+      Weather.loadAir(city, force, function () { if (mine === turn) drawAir(); });
+      Weather.load(city, force, function (w, ok) {
+        if (mine !== turn) return;
         live = ok; if (w) weather = w;
         apply();
         if (!w && !isPreview()) $('cond').textContent = L('날씨를 불러오지 못했습니다');
       });
     }
+    function tick() { if (Weather.due(city)) refresh(false); }
 
     function choose(id) {
       if (+preview.month && !city.south !== !Cities[id].south) preview.month = halfYear(preview.month); // 고른 계절을 유지한다
-      city = Cities[id]; tab = city.continent; weather = Weather.cached(city); air = null; live = true; now = null; // 전환 애니메이션 없이 바로 새 도시 날씨로
+      city = Cities[id]; tab = city.continent; weather = Weather.cached(city); live = true; now = null; // 전환 애니메이션 없이 바로 새 도시 날씨로
       put(CITY_KEY, id); $('hours').scrollLeft = 0;
       if (query.city) { // 새로고침했을 때 주소의 도시로 되돌아가지 않도록
         delete query.city;
@@ -426,7 +441,7 @@
         history.replaceState(null, '', location.pathname + (rest ? '?' + rest : ''));
       }
       if (!weather) { $('temp').textContent = '–'; $('emoji').textContent = ''; $('cond').textContent = L('날씨를 불러오는 중'); }
-      markCity(); apply(); refresh();
+      markCity(); apply(); refresh(true);
     }
     function markCity() {
       [].forEach.call($('cities').querySelectorAll('[data-id]'), function (b) {
@@ -488,7 +503,7 @@
       put(SPIN_KEY, auto ? '1' : '0');
     };
     drawSpin();
-    $('btnRefresh').onclick = refresh;
+    $('btnRefresh').onclick = function () { refresh(true); };
     $('hours').addEventListener('wheel', function (e) { if (!e.deltaX) this.scrollLeft += e.deltaY; }); // PC의 세로 휠로도 옆으로 민다
     $('btnPreview').onclick = function () { showSettings(false); $('panel').hidden = !$('panel').hidden; };
 
@@ -541,11 +556,10 @@
     });
 
     weather = Weather.cached(city); live = true;
-    setTheme(theme); drawLanguage(); resize(); apply(); refresh();
-    setInterval(refresh, REFRESH);
-    setInterval(apply, 60000); // 시계와 해 위치
+    setTheme(theme); drawLanguage(); resize(); apply(); refresh(true);
+    setInterval(function () { apply(); tick(); }, 60000); // 시계와 해 위치, 새 발표분 확인
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && (!weather || Date.now() - weather.at > REFRESH)) refresh();
+      if (!document.hidden) { apply(); tick(); }
     });
     requestAnimationFrame(loop);
     window.__diorama = { step: step, info: renderer.info }; // 콘솔 점검용

@@ -80,6 +80,8 @@ footer { position: absolute; right: 66px; top: 10px; font-size: 13px; white-spac
 #settings { right: 24px; top: 62px; width: 300px; padding: 8px 16px; }
 .set { display: flex; justify-content: space-between; align-items: center; min-height: 54px; }
 .set + .set { border-top: 1px solid var(--sheet-line); }
+#credit { padding: 10px 0 6px; border-top: 1px solid var(--sheet-line); font-size: 12px; line-height: 1.5; opacity: .72; }
+#credit span { display: block; }
 #langs button { height: 40px; padding: 0 12px; border-radius: 8px; }
 #langs button.on { background: var(--pick); color: var(--pick-ink); }
 #home, #theme, #size { font: inherit; font-size: 16px; color: inherit; height: 40px; max-width: 170px; padding: 0 8px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--field); }
